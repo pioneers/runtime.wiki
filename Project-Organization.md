@@ -7,6 +7,7 @@ Try to squash your changes locally before pushing to Github, so that you don't c
 Commit messages should span multiple lines. Most people are taught to commit with `git commit -m "<commit message>"`, but if you drop the `-m` flag and just run `git commit`, `git` will automatically bring up a text editor for you to enter multi-lined commit messages. The first line should be about 5 - 7 words, prepended with an all-caps tag enclosed in square brackets that describes the part of Runtime you were working on. Then, in the lines below, put a bullet-pointed list of items that were completed in that commit. Each line in this list should also be no more than about 10 words. These rules help the messages display well in `git log` commands as well as on Github. Here is an example:
 ```
 [DEV_HANDLER] relayer() calls get_endpoints()
+
 - Allows relayer to try every interface to get endpoints
 - Relayer cancels threads only if no interface has the interfaces
 - Removed INTERFACE_IDX (which was hardcoding)
