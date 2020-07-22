@@ -1,6 +1,6 @@
 ## [Home](https://github.com/pioneers/c-runtime/wiki)
 - [Runtime](https://github.com/pioneers/c-runtime/wiki/Runtime)
-- [Organization](https://github.com/pioneers/c-runtime/wiki/Organization)
+- [Project Organization](https://github.com/pioneers/c-runtime/wiki/Project-Organization)
 ### Concepts
 - [Linux](https://github.com/pioneers/c-runtime/wiki/Linux)
 - [Protobufs](https://github.com/pioneers/c-runtime/wiki/Protobufs)
