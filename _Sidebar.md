@@ -4,6 +4,8 @@
 ### Concepts
 - [Linux](https://github.com/pioneers/c-runtime/wiki/Linux)
 - [Protobufs](https://github.com/pioneers/c-runtime/wiki/Protobufs)
+- [Cython](https://github.com/pioneers/c-runtime/wiki/Cython)
+- [Docker](https://github.com/pioneers/c-runtime/wiki/Docker)
 ### Processes
 - [Device Handler](https://github.com/pioneers/c-runtime/wiki/Device-Handler)
 - [Network Handler](https://github.com/pioneers/c-runtime/wiki/Network-Handler)
