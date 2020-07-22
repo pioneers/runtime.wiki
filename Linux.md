@@ -28,3 +28,28 @@ Runtime uses a **lot** of systems concepts, which is hopefully why you're here--
 * **Process Management**
 	* Processes can also spawn and kill other processes. Doing this is useful when you want to enforce a separation between two processes, and creating a new thread is not enough of a separation; or when you want to run a separate piece of code and ensure that everything related to that process is stopped cleanly when it exits
 	* In Runtime, they are used by `executor` to run the student code, to ensure that nothing that is done in student code can affect the `dev_handler` and make it crash
+
+
+
+### C and POSIX Standard Library Headers
+
+Runtime uses the folllowing C and POSIX standard library headers, in rough order from most commonly used to least commonly used (these all do not require additional installation before they can be used on any POSIX-compliant systems):
+
+* `stdio.h`: for standard input/output (ex. `printf`)
+* `stdlib.h`: C standard utility functions (ex. `sleep`, `malloc`, `free`)
+* `stdint.h`: C standard integer types (ex. `uint16_t`, `uint32_t`)
+* `pthread.h`: for threading functions (ex. `pthread_create`, `pthread_mutex_lock`, `pthread_cond_signal`)
+* `unistd.h`: for miscellaneous input/output functions and functions (ex. `read`, `write`, `open`, `close`, `SEEK_END`)
+* `errno.h`: for a bunch of error constants and functions (ex. `EEXIST`, `EWOULDBLOCK`, `EINTR`)
+* `arpa/inet.h`: for socket functions (ex. `inet_addr`, `bind`, `listen`, `accept`, `socket`)
+* `netinet/in.h`: for socket address structures (ex. `struct sockaddr`, `struct sockaddr_in`)
+* `sys/types.h`: for some system-defined types for holding various objects (ex. `sem_t` for semaphores)
+* `semaphore.h`: for semaphores (ex. `sem_wait`, `sem_post`)
+* `sys/mman.h`: for memory mapping used in shared memory (ex. `mmap`)
+* `sys/time.h` and `time.h`: for measuring time (ex. `time_t`, `ctime`)
+* `signal.h`: for signal handlers and signal constants (ex. `signal`, `SIGINT`)
+* `string.h`: for string manipulation (ex. `strcpy`, `memset`)
+* `stdarg.h`: for variable-length arguments used in `logger` (ex. `va_args`)
+* `sys/stat.h`: for working with unconventional files (ex. `mkfifo`)
+* `sys/wait.h`: for wait functions used in executor to wait for processes (ex. `waitpid`)
+* `fcntl.h`: for constants used in opening and closing files (ex. `O_RDONLY`, `O_WRONLY`)
