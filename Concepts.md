@@ -1,1 +1,30 @@
-# Concepts
+## Concepts
+
+Runtime uses a **lot** of systems concepts, which is hopefully why you're here--to learn about systems! The following is a list of some various concepts that you'll be exposed to in Runtime, along with where they are used within Runtime. Keep in mind, this is _not_ a list of prerequisite knowledge you need to have in order to work on Runtime!
+
+* **Networking**
+    * Used to connect Runtime to Dawn and Shepherd
+    * **User Datagram Protocol (UDP)**
+	    * This networking standard for transmitting data between two machines on a network is useful when transferring packets of data where dropping, reordering, or duplicating packets occasionally is tolerable
+		* In Runtime, used for Runtime to communicate device data to Dawn, and Dawn to communicate gamepad state to Runtime
+	* **Transmission Control Protocol (TCP)**
+		* This networking standard for transmitting data between two machines on a network is useful when transferring packets of data that needs to be reliably sent and received
+		* In Runtime, used for Runtime to communicate all other data between itself and Dawn or Shepherd
+	* **Sockets**
+		* These objects are used by computers to communicate with other computers on the network. A connection over a network is made when a socket on one machine and another socket somewhere else on the network begin sending information to each other
+		* In Runtime, used to make connections with Dawn and Shepherd. Also used between `net_handler` and `executor` to communicate about the coding challenges
+* **Shared Memory**
+	* These special files can be used for different processes to communicate messages, especially structured messages. Shared Memory is the fastest type of interprocess communication (IPC)
+	* In Runtime, it is used to enable the fast transfer of most data (especially the high-throughput data) through the system
+* **FIFO Pipes**
+    * These special files can be used for different processes to communicate messages, especially unstructured messages where the order in which the messages come is important
+	* In Runtime, used to transfer logs between the logger and `net_handler` before those logs are sent to Dawn
+* **Serial Communication**
+	* Serial communication happens whenever two devices communicate information byte-by-byte (usually over a wired connection), with no protocol or breaking up of large messages into smaller packets when necessary
+	* In Runtime, `dev_handler` and the `lowcar` devices communicate over serial connections
+* **Thread Management**
+	* Threads are essentially ways to run different sections of code within the same process simultaneously. They are very useful for breaking up the work a process needs to do into several different, well-defined "parts"
+	* In Runtime, they are used by all processes to divide up their tasks appropriately and prevent logic in one section of code from crashing or blocking logic in another section
+* **Process Management**
+	* Processes can also spawn and kill other processes. Doing this is useful when you want to enforce a separation between two processes, and creating a new thread is not enough of a separation; or when you want to run a separate piece of code and ensure that everything related to that process is stopped cleanly when it exits
+	* In Runtime, they are used by `executor` to run the student code, to ensure that nothing that is done in student code can affect the `dev_handler` and make it crash
