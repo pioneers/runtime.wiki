@@ -1,6 +1,23 @@
-## Project Organization / Conventions
+## Project Conventions
 
-We use Github Issues to track what we're doing and future initiatives to take up. These issues are loaded into a Github Project and assigned to someone. That person (or people) will create a branch off of whichever branch seems logical to branch off of, and do the work there. 
+### Organization
+
+We use Github Issues to track what we're doing and future initiatives to take up. Don't be afraid to the These issues are loaded into a Github Project and assigned to someone. That person (or people) will create a branch off of whichever branch seems logical to branch off of, and do the work there.
+
+### READMEs, the Wiki, and documentation
+
+Each major section of the code has it's own README, but READMEs shouldn't be too verbose. They should contain:
+* Brief description
+* Expected behavior
+* Dependencies
+* How to build
+* How to test / run
+
+Any further explanations or discussions about design decisions should be in the corresponding Wiki page (which is part of the reason why there is so much information here).
+
+If you feel that a diagram is necessary to explain your code, or if modifications to existing diagrams are in order, images should be added to the `/docs` folder in the repo and linked from the wiki. We encourage the use of images! (An image is worth a thousand words!)
+
+### Git
 
 Try to squash your changes locally before pushing to Github, so that you don't clog up the public repo's history with small commits. 
 
@@ -15,6 +32,12 @@ Commit messages should span multiple lines. Most people are taught to commit wit
 ```
 When finished with the feature on your branch, submit a pull request to the branch that you branched off from and request the review of relevant people. Only after someone has reviewed your code and approved the pull request should you then merge (or rebase) your code onto your branch's parent branch (most often `master`).
 
+### Sprints and Demos
+
 We do work in two-week cycles. At the beginning of each cycle (or "sprint"), everyone in the project sets goals for what they want to get done during that sprint. At the beginning of each meeting, everyone gives a short update on how they're doing, and what they intend to finish during that meeting. At the end of the cycle, each team member gives a demo of what they finished during that sprint, and the team gives feedback and evaluates the person's work. Of course, this requires the goals to be specific enough to demonstrate during a demo. For example, a goal of "I want to speed up the threads in `dev_handler`" is not specific enough. How will you demonstrate that during a demo? How will you quantify the speedup? How will you measure the speedup? In contrast, a goal of "The executor will be able to successfully terminate student code when Dawn disconnects" is specific enough. You can very clearly demonstrate that this occurs during a demo.
 
-TODO: For coding style conventions, see our style guide.
+### Coding style
+
+See our official style guide in `docs/style_guide.c`
+
+The style guide is nit-picky and pedantic, we know. However, it really helps when everyone follows the same conventions throughout the entire project, to make it easy for people to adjust from working on one part of Runtime to another part. The white space comments in particular help ensure that all of our code looks consistent on Github (some text editors display things differently than Github by default, so when multiple people work on the same file on text editors with different settings, the code ends up looking wonky on Github).
