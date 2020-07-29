@@ -30,7 +30,7 @@ Commit messages should span multiple lines. Most people are taught to commit wit
 - Removed INTERFACE_IDX (which was hardcoding)
 - Future: Maybe try every setting on every interface
 ```
-The tags we use are: `DEV_HANDLER`, `NET_HANDLER`, `EXECUTOR`, `SHM`, `TEST`, `DOCS`, `BUILD`, and `MISC`. Hopefully it's clear what these tags mean!! (It would be a problem if the tags were confusing...)
+The tags we use are: `DEV_HANDLER`, `NET_HANDLER`, `EXECUTOR`, `SHM`, `LOGGER`, `LOWCAR`, `TEST`, `DOCS`, `BUILD`, and `MISC`. Hopefully it's clear what these tags mean!! (It would be a problem if the tags were confusing...)
 
 When finished with the feature on your branch, submit a pull request to the branch that you branched off from and request the review of relevant people. Only after someone has reviewed your code and approved the pull request should you then merge (or rebase) your code onto your branch's parent branch (most often `master`).
 
