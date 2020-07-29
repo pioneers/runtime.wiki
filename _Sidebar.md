@@ -5,6 +5,7 @@
 - [Device Handler](https://github.com/pioneers/c-runtime/wiki/Device-Handler)
 - [Network Handler](https://github.com/pioneers/c-runtime/wiki/Network-Handler)
 - [Executor](https://github.com/pioneers/c-runtime/wiki/Executor)
+- [Shared Memory Wrapper](https://github.com/pioneers/c-runtime/wiki/Shared-Memory-Wrapper)
 - [Logger](https://github.com/pioneers/c-runtime/wiki/Logger)
 - [Lowcar](https://github.com/pioneers/c-runtime/wiki/Lowcar)
 - [Test Framework](https://github.com/pioneers/c-runtime/wiki/Test-Framework)
