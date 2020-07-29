@@ -1,4 +1,4 @@
-## Linux Concepts
+## UNIX Concepts
 
 Runtime uses a **lot** of systems concepts, which is hopefully why you're here--to learn about systems! The following is a list of some various concepts that you'll be exposed to in Runtime, along with where they are used within Runtime. Keep in mind, this is _not_ a list of prerequisite knowledge you need to have in order to work on Runtime!
 
@@ -28,8 +28,6 @@ Runtime uses a **lot** of systems concepts, which is hopefully why you're here--
 * **Process Management**
 	* Processes can also spawn and kill other processes. Doing this is useful when you want to enforce a separation between two processes, and creating a new thread is not enough of a separation; or when you want to run a separate piece of code and ensure that everything related to that process is stopped cleanly when it exits
 	* In Runtime, they are used by `executor` to run the student code, to ensure that nothing that is done in student code can affect the `dev_handler` and make it crash. They're also used by the test clients to spawn Runtime processes that are used for testing.
-
-
 
 ### C and POSIX Standard Library Headers
 
