@@ -1,0 +1,1 @@
+Should probably have something on Make that's easier to read than the GNU Make manual
