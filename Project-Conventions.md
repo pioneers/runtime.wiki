@@ -2,16 +2,17 @@
 
 ### Organization
 
-We use Github Issues to track what we're doing and future initiatives to take up. Don't be afraid to the These issues are loaded into a Github Project and assigned to someone. That person (or people) will create a branch off of whichever branch seems logical to branch off of, and do the work there.
+We use Github Issues to track what we're doing and future initiatives to take up. Don't be afraid to add issues to this list! These issues are then loaded into one of our Github Projects and assigned to someone. That person (or people) will create a branch off of whichever branch seems logical to branch off of, and do the work there.
 
 ### READMEs, the Wiki, and documentation
 
 Each major section of the code has it's own README, but READMEs shouldn't be too verbose. They should contain:
 * Brief description
 * Expected behavior
+* A summary of the contents of the folder
 * Dependencies
 * How to build
-* How to test / run
+* How to test / run 
 
 Any further explanations or discussions about design decisions should be in the corresponding Wiki page (which is part of the reason why there is so much information here).
 
