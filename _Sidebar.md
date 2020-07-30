@@ -10,6 +10,7 @@
 - [Lowcar](https://github.com/pioneers/c-runtime/wiki/Lowcar)
 - [Test Framework](https://github.com/pioneers/c-runtime/wiki/Test-Framework)
 ### Concepts
+- [Bash](https://github.com/pioneers/c-runtime/wiki/Bash)
 - [Cython](https://github.com/pioneers/c-runtime/wiki/Cython)
 - [Docker](https://github.com/pioneers/c-runtime/wiki/Docker)
 - [Make](https://github.com/pioneers/c-runtime/wiki/Make)
