@@ -147,7 +147,7 @@ echo $@
 ```
 If you invoke `foo.sh` like so:
 ```
-./flash.sh "hello" "world"
+./foo.sh "hello" "world"
 ```
 the output of the script will be:
 ```
