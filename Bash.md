@@ -104,7 +104,7 @@ esac
 A few things to point out here:
 * `;;` is like a `break` statement, so once the `$var` matches with something, it only executes the code in that block and then exits the `case` statement immediately. 
 * `*` is a bash "wildcard" character that basically means "anything else". So that last case where we compare if `$var == *` will always be true if both the first and second cases fail. So, it kind of acts like a "default" case. 
-* Second, make sure to close the `case` statement with `esac` (`case` spelled backwards!).
+* Make sure to close the `case` statement with `esac` (`case` spelled backwards!).
 
 ## Conditional expressions
 
