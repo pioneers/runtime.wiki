@@ -1,8 +1,6 @@
-# PiE C-Runtime
-
 Welcome to the PiE Runtime repo! If you're new a staff member, then welcome to PiE, and welcome to the Runtime project! We're so glad to have you with us, and that you chose to give Runtime a shot! This Wiki will hopefully be a nice overview of what Runtime is all about and how it's built, and answer some basic questions you might have about our project and this code. If you have any questions, please ask the Runtime project manager(s)! We highly encourage you to read through the whole thing, it'll be really useful, we promise! Without further ado, let's get started...
 
-## What is Runtime?
+# What is Runtime?
 
 As you know, Pioneers in Engineering is a student organizations that hosts a robotics competition for underserved high schools in the SF Bay Area. To do this, we build everything in house, including our software. So, when the students get their robotics kits to build their robots, it includes motors, sensors, servos, gears, metal, and a computer to actually run their robot. **Runtime is responsible for writing the software that runs on that computer (a Raspberry Pi, at the time of this writing), as well as the software that runs on the Arduinos attached to all the motors, sensors, and servos.**
 
@@ -16,7 +14,7 @@ The devices that are attached to the robot (motors, servos, sensors) must, of co
 
 So, as you can see, Runtime does a lot! But, how does it all work?
 
-## Design Principles
+# Design Principles
 
 **Runtime is all about speed and reliability.** 
 
@@ -36,7 +34,7 @@ With that said, we now see the need for the following design principles:
 * **Consider All Possibilities**. Try to consider all the errors and situations possible. What should happen in each case? Should Runtime restart? Should it handle the error and continue as normal? Should it revert to some default behavior? This all helps make Runtime as robust as possible, helps us debug efficiently when Runtime crashes, and helps keep students happy when Runtime doesn't crash.
 * **Test, test, test**. The testing framework and continuous integration tool (Travis) is there for a reason! Use it! Document the behavior changes, write tests that demonstrate that the behavior of the system is as expected, etc.
 
-## Overall Structure
+# Overall Structure
 
 Runtime can be divided into a few neatly containerized parts:
 
@@ -59,6 +57,7 @@ Next, we will describe briefly the data that flows between the various parts, an
 * `dev_handler` communicates with `lowcar` via serial connection. This connection is used to poll for new devices, detect when devices have disconnected, and send device data and commands between the Raspberry Pi and the Arduinos.
 * All three processes output log messages through the `logger` tool. If logs are to be sent over the network to Dawn, those logs are put into a FIFO pipe which is opened by `net_handler`, where the logs are processed and sent to Dawn.
 
+# Footnotes
 
 **<a name="footnote1">1</a>**: Previous iterations of Runtime were written in Python; whether or not this was a good choice is up to the reader's discretion. [↩](#return1)
 
