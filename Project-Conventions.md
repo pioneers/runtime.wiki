@@ -2,7 +2,7 @@
 
 We use Github Issues to track what we're doing and future initiatives to take up. Don't be afraid to add issues to this list! These issues are then loaded into one of our Github Projects and assigned to someone. That person (or people) will create a branch off of whichever branch seems logical to branch off of, and do the work there.
 
-# READMEs, the Wiki, and documentation
+# READMEs, the Wiki, and Documentation
 
 Each major section of the code has it's own README, but READMEs shouldn't be too verbose. They should contain:
 * Brief description
@@ -37,7 +37,7 @@ When finished with the feature on your branch, submit a pull request to the bran
 
 We do work in two-week cycles. At the beginning of each cycle (or "sprint"), everyone in the project sets goals for what they want to get done during that sprint. At the beginning of each meeting, everyone gives a short update on how they're doing, and what they intend to finish during that meeting. At the end of the cycle, each team member gives a demo of what they finished during that sprint, and the team gives feedback and evaluates the person's work. Of course, this requires the goals to be specific enough to demonstrate during a demo. For example, a goal of "I want to speed up the threads in `dev_handler`" is not specific enough. How will you demonstrate that during a demo? How will you quantify the speedup? How will you measure the speedup? In contrast, a goal of "The executor will be able to successfully terminate student code when Dawn disconnects" is specific enough. You can very clearly demonstrate that this occurs during a demo.
 
-# Coding style
+# Coding Style
 
 See our official style guide in `docs/style_guide.c`
 
