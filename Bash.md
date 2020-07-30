@@ -58,9 +58,11 @@ path2="$(path1)/integration"
 which looks strange at first, but makes sense after staring at it for a while. The `$` says to evaluate the expression in the parentheses, which in our case is the variable `path1`. That contains the string `"c-runtime/tests"`. After expansion, we now have the string `"c-runtime/tests/integration"` on the right side which is what we want `path2` to be equal to.
 Lastly, in order to _append_ something to the end of a variable, we can't use some `+=` operator or something similar in bash, because it doesn't exist. In order to append `"foo"` to the end of some variable holding a string (let's call it `bar`), we would write this:
 ```
-foo="$foo $bar"
+bar="$bar \"foo\""
 ```
-which says that `foo` is now equal to the evaluation of `foo` followed by the evaluation of `bar`. 
+A couple things to note here:
+* Since we want to append literally the string `"foo"` to the end of whatever string is in `bar`, we can't simply put quotes around the word `foo`, since the whole thing is already in quotes. We need to tell bash to put the literal `"` character in, so we need to _escape_ it with the `\` character before.
+* Now that we know why we need the backslashes, what this is saying is that the variable `bar` is now equal to the evaluation of the variable `bar` followed by the string `"foo"`, which is what we want.
 
 ## Control
 
