@@ -1,13 +1,13 @@
 # What are Bash scripts?
 
-When you open up a terminal, you can type in commands like `cd`, `ls`, `mkdir`, `mv`, etc. Most of the commands that you do in the terminal have to do with file system operations: making/editing/deleting/modifying files and directories, moving around within the file system, etc. Now, what happens when you type these into the screen isn't magic; the computer is running a program, called a _shell_, that executes the commands for you in the file system. One of the most popular shells is calls **Bash** (**B**ourne-**a**gain **sh**ell), and it's available on all Linux distributions and MacOS (Windows has several free bash emulators, for example git bash). Often, especially if you're doing something to set up some system and many different machines or devices, you'll find yourself doing the same commands in your shell, and it can be very tedious. That's where bash scripts come in. Bash scripts are basically files that contain a list of commands that a shell should run. It's almost a sort of "meta-program" because you're running a script (a program) to a call a list of other programs (`ls`, `mkdir`, `cd` are all programs themselves) to do something for you.
+When you open up a terminal, you can type in commands like `cd`, `ls`, `mkdir`, `mv`, etc. Most of the commands that you do in the terminal have to do with file system operations: making/editing/deleting/modifying files and directories, moving around within the file system, etc. The stuff that happens when you type these commands into the screen isn't magic; the computer is running a program, called a _shell_, that executes the commands for you in the file system. One of the most popular shells is called **Bash** (**B**ourne-**a**gain **sh**ell), and it's available on all Linux distributions and MacOS (Windows has several free bash emulators, for example git bash). Often, especially if you're doing something to set up some system on many different machines or devices, you'll find yourself doing the same commands in your shell repeatedly, and it can be very tedious. That's where shell scripts come in (and since bash is a shell, a bash script is a shell script). Bash scripts are basically files that contain a list of commands that a bash shell should run. It's almost a sort of "meta-program" because you're running a script (a program) to a call a list of other programs (`ls`, `mkdir`, `cd` are all programs themselves) to do something for you.
 
 # Our bash scripts
 
-What part do bash scripts play in Runtime? Well, we have only four scripts in our repo, and they're all pretty important:
+What part do bash scripts play in Runtime? Well, we have only four scripts in our repo, but they're all really important:
 * `build.sh`: builds all of Runtime by building each part of Runtime individually. Since Runtime is all written in C, what this short script basically boils down to is it compiles each process and produces an executable which can then be run.
 * `run.sh`: runs Runtime. Assuming `build.sh` succeeded in making all the executables, this short script basically runs all of the main Runtime executables in the right order and "boots up" Runtime on the machine.
-* `test.sh`: runs some or all of Runtime's automated tests. `test.sh` actually calls `build.sh` to build Runtime first with all of the latest changes, then compiles and runs each specified test, one after the other. This shell script is what puts the "automated" in "automated testing", so it's really important. 
+* `test.sh`: runs some or all of Runtime's automated tests. `test.sh` actually runs `build.sh` to build Runtime first with all of the latest changes, then compiles and runs each specified test, one after the other. This shell script is what puts the "automated" in "automated testing", so it's really important. 
 * `lowcar/flash.sh`: this is by far the most complex of our bash scripts. Getting code onto the Arduino microcontrollers on our devices is surprisingly difficult, due to the jankiness and inconsistency with the quality of the Arduinos. The process of compiling the Arduino code and getting it onto the board is often known as "flashing", and this script attempts to automate that process as much as possible. It makes use of an Arduino-provided tool called `arduino-cli` to assist in the compiling and uploading, but the script tries to identify connected boards, extract the relevant information about the boards, and creates and moves files and directories around within the file system to try and ensure the compiling and uploading goes smoothly.
 
 # Bash script 101
@@ -20,11 +20,11 @@ All bash scripts begin with the line:
 ```
 #!/bin/bash
 ```
-This basically says that the following script should be executed by bash, and not some other shell (ksh, zsh, etc.). It's a special line, because normally a `#` symbol begins a comment (unless it's part of a string), but if it's the first line in the whole script, it has this very special and important meaning. So special, in fact, that people give it a special name, the "shebang", which you might see in online documentation and tutorials.
+This basically says that the following script should be executed by bash, and not some other shell (ksh, zsh, etc.). It's a special line, because normally a `#` symbol begins a comment (unless it's part of a string), but if it's the first line in the whole script, it has this very special and important meaning. In fact, it's so special that people give it a special name, the "shebang", which you might see in online documentation and tutorials.
 
 ## Issuing commands
 
-Remember, bash is fundamentally about giving the shell a list of commands that you would otherwise have to type out manually. So, for example, if a common thing you do is `cd` into a folder called `test` and run an executable called `foo`, you would simply write the following script to do that for you:
+Remember, bash scripts is fundamentally about giving the bash (which is a shell) a list of commands that you would otherwise have to type out manually. So, for example, if a common thing you do is `cd` into a folder called `test` and run an executable called `foo`, you would simply write the following script to do that for you:
 ```
 #!/bin/bash
 
@@ -60,7 +60,7 @@ while read line; do
     <code>
 done <<< "$(<some command that generates lines of output>)"
 ```
-is a common construct to read lines from the output of the evaluation after the `<<<` until there are no more lines of input. Similarly:
+is a common construct to read lines from the output of the evaluation after the `<<<` until there are no more lines of input. So, for example if that last line read `done <<< "$(cat temp.txt)"`, this while loop would process the contents of `temp.txt` line by line. Similarly:
 ```
 for element in $(<some expression that has many elements>); do
     <code>
@@ -68,7 +68,7 @@ done
 ```
 is a common construct to do something to each element in the expression in the `$()`. Of course, by putting the name `element` in the `for` loop like that, the name `element` is now made available globally. You can access the contents of `element` from anywhere within the script by doing `$element`.
 
-`if` statements are pretty simple as well. They contain a conditional expression and will run if the conditional expression is true. Conditional expressions in bash are wonky and deserve an entire section, so for now, just think of it as a conditional expression.
+`if` statements are pretty simple as well. They contain a conditional expression and will run if the conditional expression is true. Conditional expressions in bash scripts are wonky and deserve an entire section, so for now, just think of it as some expression that evaluates to pass (returns 0) or fail (returns non-zero):
 ```
 if <conditional expression>; then
     <code>
@@ -88,7 +88,10 @@ case $var in
         ;;
 esac
 ```
-A few things to point out here. `*` is a bash "wildcard" character that basically means "anything else". So that last case where we compare if `$var == *` will always be true. So it kind of acts like a "default" case, in some sense. Second, make sure to close the `case` statement with `esac` (`case` spelled backwards!).
+A few things to point out here:
+* `;;` is like a `break` statement, so once the `$var` matches with something, it only executes the code in that block and then exits the `case` statement immediately. 
+* `*` is a bash "wildcard" character that basically means "anything else". So that last case where we compare if `$var == *` will always be true if both the first and second cases fail. So, it kind of acts like a "default" case. 
+* Second, make sure to close the `case` statement with `esac` (`case` spelled backwards!).
 
 ## Conditional expressions
 
@@ -106,6 +109,6 @@ There are many, many, _many_ caveats to conditional expressions in bash. Yes, th
 
 Here are some additional resources that are useful for understanding bash syntax and commands:
 
-* [Intro to bash scripting](https://linuxconfig.org/bash-scripting-tutorial)
-* [String manipulation in bash](https://tldp.org/LDP/abs/html/string-manipulation.html)
+* [Intro to Bash Scripts](https://linuxconfig.org/bash-scripting-tutorial)
+* [String Manipulation in Bash Scripts](https://tldp.org/LDP/abs/html/string-manipulation.html)
 * [[[]] vs. [] vs. (()) vs. ()](https://unix.stackexchange.com/questions/306111/what-is-the-difference-between-the-bash-operators-vs-vs-vs)
