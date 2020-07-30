@@ -12,7 +12,7 @@ What part do bash scripts play in Runtime? Well, we have only four scripts in ou
 
 # Bash Scripts 101
 
-Bash (or the older sh or bsh shells) has been around for a LONG time, and as a result, has acquired a MASSIVE amount of syntax. There are always a ton of ways to do the same thing (or almost the same thing, with very subtle differences). Because of this, and because our bash scripts are meant for use for very specific purposes, we've gone for keeping things as simple as possible, without using too many of the complicated features in bash. With that said, let's get started!
+Bash (or the older sh or bsh shells) has been around for a LONG time, and as a result, has acquired a MASSIVE amount of syntax. There are always a ton of ways to do the same thing (or almost the same thing, with very subtle differences). Since we don't want to have to deal with all of those features, and because our scripts are used for very specific purposes, we've tried to limit the number of features that we use in our scripts to a small subset of all the syntax in bash, to make it simpler to understand. With that said, let's get started!
 
 ## Shebang
 
