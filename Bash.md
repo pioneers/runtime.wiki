@@ -105,6 +105,45 @@ Most of the time, when you want to test if some variable is equal to some value,
 ```
 There are many, many, _many_ caveats to conditional expressions in bash. Yes, there is meaning to single square brackets, double parentheses, and single parentheses, but for all of the things that we are using them for, the double square brackets does the job, so to make our scripts as simple as possible, we're going to stick with using only the double square brackets!
 
+## Functions
+
+Functions have to be defined before use. This forces all scripts to have the "smaller" functions at the top, and the "larger", more complex functions near the bottom. The actual script (commands that are issued) are at the very bottom of the file. Functions in bash can take in any arbitrary number of arguments (or none at all), so there isn't a specific place to declare the arguments to a function. A typical function definition looks like this:
+```
+function example {
+    <code>
+}
+```
+Now, later in your code, you can write `example` and it will run the `<code>` in the function. To pass arguments to `example`, put more variables or expressions after the word `example` when you invoke the function to pass them, for example:
+```
+example "test" "foo" "bar"
+```
+calls the function `example` with the strings `"test"`, `"foo"`, and `"bar"` as the first, second, and third arguments, respectively.
+But if we don't give these arguments specific names by declaring them in the function header, how do we access them within the function? We use `$1` to refer to the first argument, `$2` to refer to the second argument, and so on. If that argument wasn't given, then `$<number>` evaluates to the empty string by default. There's also the special value `$@`, which refers to _all_ the arguments to the function. So:
+```
+for arg in $@; do
+    <some commands>
+done
+```
+is a common construct to do `<some commands>` to every argument to a function.
+Finally, the use of `$1`, `$2`, `$3`, `$@`, etc. is not restricted to use inside of functions defined in your shell scripts! When used outside of any functions, these values refer to the first, second, third, and all command-line arguments that were passed in when you invoked your shell script itself. So, suppose you have a shell script called `foo.sh` that looked like this:
+```
+#!/bin/bash
+
+echo $1
+echo $2
+echo $@
+```
+If you invoke `foo.sh` like so:
+```
+./flash.sh "hello" "world"
+```
+the output of the script will be:
+```
+hello
+world
+hello world
+```
+
 # Additional Resources
 
 Here are some additional resources that are useful for understanding bash syntax and commands:
