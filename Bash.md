@@ -56,6 +56,7 @@ Another common piece of manipulation of variables is appending things to path na
 path2="$(path1)/integration"
 ```
 which looks strange at first, but makes sense after staring at it for a while. The `$` says to evaluate the expression in the parentheses, which in our case is the variable `path1`. That contains the string `"c-runtime/tests"`. After expansion, we now have the string `"c-runtime/tests/integration"` on the right side which is what we want `path2` to be equal to.
+
 Lastly, in order to _append_ something to the end of a variable, we can't use some `+=` operator or something similar in bash, because it doesn't exist. In order to append `"foo"` to the end of some variable holding a string (let's call it `bar`), we would write this:
 ```
 bar="$bar \"foo\""
