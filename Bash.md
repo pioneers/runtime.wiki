@@ -1,1 +1,111 @@
-A short thing on bash scripts
+# What are Bash scripts?
+
+When you open up a terminal, you can type in commands like `cd`, `ls`, `mkdir`, `mv`, etc. Most of the commands that you do in the terminal have to do with file system operations: making/editing/deleting/modifying files and directories, moving around within the file system, etc. Now, what happens when you type these into the screen isn't magic; the computer is running a program, called a _shell_, that executes the commands for you in the file system. One of the most popular shells is calls **Bash** (**B**ourne-**a**gain **sh**ell), and it's available on all Linux distributions and MacOS (Windows has several free bash emulators, for example git bash). Often, especially if you're doing something to set up some system and many different machines or devices, you'll find yourself doing the same commands in your shell, and it can be very tedious. That's where bash scripts come in. Bash scripts are basically files that contain a list of commands that a shell should run. It's almost a sort of "meta-program" because you're running a script (a program) to a call a list of other programs (`ls`, `mkdir`, `cd` are all programs themselves) to do something for you.
+
+# Our bash scripts
+
+What part do bash scripts play in Runtime? Well, we have only four scripts in our repo, and they're all pretty important:
+* `build.sh`: builds all of Runtime by building each part of Runtime individually. Since Runtime is all written in C, what this short script basically boils down to is it compiles each process and produces an executable which can then be run.
+* `run.sh`: runs Runtime. Assuming `build.sh` succeeded in making all the executables, this short script basically runs all of the main Runtime executables in the right order and "boots up" Runtime on the machine.
+* `test.sh`: runs some or all of Runtime's automated tests. `test.sh` actually calls `build.sh` to build Runtime first with all of the latest changes, then compiles and runs each specified test, one after the other. This shell script is what puts the "automated" in "automated testing", so it's really important. 
+* `lowcar/flash.sh`: this is by far the most complex of our bash scripts. Getting code onto the Arduino microcontrollers on our devices is surprisingly difficult, due to the jankiness and inconsistency with the quality of the Arduinos. The process of compiling the Arduino code and getting it onto the board is often known as "flashing", and this script attempts to automate that process as much as possible. It makes use of an Arduino-provided tool called `arduino-cli` to assist in the compiling and uploading, but the script tries to identify connected boards, extract the relevant information about the boards, and creates and moves files and directories around within the file system to try and ensure the compiling and uploading goes smoothly.
+
+# Bash script 101
+
+Bash (or the older sh or bsh shells) has been around for a LONG time, and as a result, has acquired a MASSIVE amount of syntax. There are always a ton of ways to do the same thing (or almost the same thing, with very subtle differences). Because of this, and because our bash scripts are meant for use for very specific purposes, we've gone for keeping things as simple as possible, without using too many of the complicated features in bash. With that said, let's get started!
+
+## Shebang
+
+All bash scripts begin with the line:
+```
+#!/bin/bash
+```
+This basically says that the following script should be executed by bash, and not some other shell (ksh, zsh, etc.). It's a special line, because normally a `#` symbol begins a comment (unless it's part of a string), but if it's the first line in the whole script, it has this very special and important meaning. So special, in fact, that people give it a special name, the "shebang", which you might see in online documentation and tutorials.
+
+## Issuing commands
+
+Remember, bash is fundamentally about giving the shell a list of commands that you would otherwise have to type out manually. So, for example, if a common thing you do is `cd` into a folder called `test` and run an executable called `foo`, you would simply write the following script to do that for you:
+```
+#!/bin/bash
+
+cd test
+./foo
+```
+Pretty simple so far, right?
+
+## Variables
+
+All names are taken to be global variables when followed by an `=`. Since spaces are used to separate arguments in bash (among other things), assignment of a variable must not have a space between the variable name and the `=` sign. The following declares the variable `str` to be equal to the empty string:
+```
+str=""
+```
+You might think that setting a second variable (let's call it `str1`) to the contents of `str` would be given by this:
+```
+str1=str
+```
+But this is wrong. Since `str` doesn't have an `=` sign after it, bash actually thinks that `str` is a **command** into the shell and will error out because it can't find that command. What we really want is to tell bash to _evaluate_ `str`, and to do that, we put a `$` in front of the variable name. Don't ask why :\ 
+```
+str1=$str
+```
+We can take it even further than this. Say you want `str1` to be equal to the contents of doing a listing of the folder `test`, i.e. you want `str1` to contain the contents of doing `ls test` in the terminal. Well, since `$<expression>` causes `<expression>` to be evaluated by the shell, we simply need to put parentheses around `ls test` and the `$` will evaluate the entire expression. We can simply do the following to obtain the desired result:
+```
+str1=$(ls test)
+```
+
+## Control
+
+A script wouldn't be so powerful if you couldn't control which commands get executed based on some conditions. So, the standard `while` loops, `for` loops, `if` statements, `case` statements, and functions are all in bash. `while` loops and `for` loops actually have syntax that is surprisingly similar to Python:
+```
+while read line; do
+    <code>
+done <<< "$(<some command that generates lines of output>)"
+```
+is a common construct to read lines from the output of the evaluation after the `<<<` until there are no more lines of input. Similarly:
+```
+for element in $(<some expression that has many elements>); do
+    <code>
+done
+```
+is a common construct to do something to each element in the expression in the `$()`. Of course, by putting the name `element` in the `for` loop like that, the name `element` is now made available globally. You can access the contents of `element` from anywhere within the script by doing `$element`.
+
+`if` statements are pretty simple as well. They contain a conditional expression and will run if the conditional expression is true. Conditional expressions in bash are wonky and deserve an entire section, so for now, just think of it as a conditional expression.
+```
+if <conditional expression>; then
+    <code>
+fi
+```
+Lastly, `case` statements are useful for comparing the value of something to multiple different possible values. They look like this:
+```
+case $var in
+    1)
+        <code for if $var == 1>
+        ;;
+    2)
+        <code for if $var == 2>
+        ;;
+    *)
+        <code for if $var is anything else>
+        ;;
+esac
+```
+A few things to point out here. `*` is a bash "wildcard" character that basically means "anything else". So that last case where we compare if `$var == *` will always be true. So it kind of acts like a "default" case, in some sense. Second, make sure to close the `case` statement with `esac` (`case` spelled backwards!).
+
+## Conditional expressions
+
+Most of the time, when you want to test if some variable is equal to some value, you use **double** square brackets. For example:
+```
+[[ $str == "" ]]       # test if variable str contains the empty string
+[[ $str == *"test"* ]] # test if variable str contains any sequence of characters, followed by "test", and then any more sequence of characters
+[[ $var != 0 ]]        # test if variable var is not equal to 0
+[[ -f <file_path> ]]   # test if file_path is a valid file path (that file exists)
+[[ -d <dir_path> ]]    # test if dir_path is a valid path to a directory (that directory exists)
+```
+There are many, many, _many_ caveats to conditional expressions in bash. Yes, there is meaning to single square brackets, double parentheses, and single parentheses, but for all of the things that we are using them for, the double square brackets does the job, so to make our scripts as simple as possible, we're going to stick with using only the double square brackets!
+
+# Additional Resources
+
+Here are some additional resources that are useful for understanding bash syntax and commands:
+
+* [Intro to bash scripting](https://linuxconfig.org/bash-scripting-tutorial)
+* [String manipulation in bash](https://tldp.org/LDP/abs/html/string-manipulation.html)
+* [[[]] vs. [] vs. (()) vs. ()](https://unix.stackexchange.com/questions/306111/what-is-the-difference-between-the-bash-operators-vs-vs-vs)
