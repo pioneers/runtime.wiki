@@ -10,7 +10,7 @@ What part do bash scripts play in Runtime? Well, we have only four scripts in ou
 * `test.sh`: runs some or all of Runtime's automated tests. `test.sh` actually runs `build.sh` to build Runtime first with all of the latest changes, then compiles and runs each specified test, one after the other. This shell script is what puts the "automated" in "automated testing", so it's really important. 
 * `lowcar/flash.sh`: this is by far the most complex of our bash scripts. Getting code onto the Arduino microcontrollers on our devices is surprisingly difficult, due to the jankiness and inconsistency with the quality of the Arduinos. The process of compiling the Arduino code and getting it onto the board is often known as "flashing", and this script attempts to automate that process as much as possible. It makes use of an Arduino-provided tool called `arduino-cli` to assist in the compiling and uploading, but the script tries to identify connected boards, extract the relevant information about the boards, and creates and moves files and directories around within the file system to try and ensure the compiling and uploading goes smoothly.
 
-# Bash script 101
+# Bash Scripts 101
 
 Bash (or the older sh or bsh shells) has been around for a LONG time, and as a result, has acquired a MASSIVE amount of syntax. There are always a ton of ways to do the same thing (or almost the same thing, with very subtle differences). Because of this, and because our bash scripts are meant for use for very specific purposes, we've gone for keeping things as simple as possible, without using too many of the complicated features in bash. With that said, let's get started!
 
@@ -51,6 +51,16 @@ We can take it even further than this. Say you want `str1` to be equal to the co
 ```
 str1=$(ls test)
 ```
+Another common piece of manipulation of variables is appending things to path names. For example, suppose the variable `path1` contains some path, say `c-runtime/tests`, and we want to append `/integration` to `path1` and put it into a variable called `path2`. The way we do this is:
+```
+path2="$(path1)/integration"
+```
+which looks strange at first, but makes sense after staring at it for a while. The `$` says to evaluate the expression in the parentheses, which in our case is the variable `path1`. That contains the string `"c-runtime/tests"`. After expansion, we now have the string `"c-runtime/tests/integration"` on the right side which is what we want `path2` to be equal to.
+Lastly, in order to _append_ something to the end of a variable, we can't use some `+=` operator or something similar in bash, because it doesn't exist. In order to append `"foo"` to the end of some variable holding a string (let's call it `bar`), we would write this:
+```
+foo="$foo $bar"
+```
+which says that `foo` is now equal to the evaluation of `foo` followed by the evaluation of `bar`. 
 
 ## Control
 
