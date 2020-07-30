@@ -24,7 +24,7 @@ This basically says that the following script should be executed by bash, and no
 
 ## Issuing commands
 
-Remember, bash scripts is fundamentally about giving the bash (which is a shell) a list of commands that you would otherwise have to type out manually. So, for example, if a common thing you do is `cd` into a folder called `test` and run an executable called `foo`, you would simply write the following script to do that for you:
+Remember, bash scripts is fundamentally about giving bash (which is a shell) a list of commands that you would otherwise have to type out manually. So, for example, if a common thing you do is `cd` into a folder called `test` and run an executable called `foo`, you would simply write the following script to do that for you:
 ```
 #!/bin/bash
 
