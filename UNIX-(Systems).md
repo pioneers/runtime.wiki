@@ -24,7 +24,7 @@ Runtime uses a **lot** of systems concepts, which is hopefully why you're here--
 	* In Runtime, `dev_handler` and the `lowcar` devices communicate over serial connections
 * **Semaphores**
 	* Semaphores are operating-system-level objects in your computer that act sort of like a "gate" for processes to access certain data. If you have some data that is being shared between multiple processes, you don't want that data to be written to at the same time. Rather, you first ensure that every process that wants to write to that data "acquires the semaphore" before it is allowed to modify that shared data. Any other process that wishes to modify the data must then wait for the first process to finish writing and "release the semaphore" before the next process can acquire it and make its change.
-        * In Runtime, semaphores are used in `shm_wrapper` to guard the access to the various blocks of shared memory.
+	* In Runtime, semaphores are used in `shm_wrapper` to guard the access to the various blocks of shared memory.
 * **Thread Management**
 	* Threads are essentially ways to run different sections of code within the same process simultaneously. They are very useful for breaking up the work a process needs to do into several different, well-defined "parts"
 	* In Runtime, they are used by all processes to divide up their tasks appropriately and prevent logic in one section of code from crashing or blocking logic in another section
