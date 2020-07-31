@@ -56,14 +56,9 @@ This level is not one of the standard log levels because it is used for one very
 
 All of the logic described below is contained in the function `log_printf` used to generate the log message emitted to the desired outputs.
 
-First, the input format string argument `char *format` is parsed using `va_start`, `vsprintf`, and `va_end` to generate the fully formatted message string, which is stored in the variable `msg`. Then, if the log level is `PYTHON`, the `msg` string is copied verbatim into the `final_msg` string with no additional modifications. Otherwise, the log message header is generated. We get the current system time as a formatted clock time, and then convert that into a string called `time_str`. All of the parts of the message are then put into the `final_msg` string one after the other:
-```
-<log_level_str> @ <process_st> <time_str> <msg>\n
-```
+First, the input format string is parsed to generate the fully formatted message string. Then, if the log level is `PYTHON`, that string is copied verbatim into the `final_msg` string with no additional modifications. Otherwise, the log message header is generated. We get the current system time formatted as a string, then construct the header and append them all together into the `final_msg` string one after the other. We now have the string that needs to be sent to the desired output locations contained in the string `final_msg`. The rest of the function is relatively straightforward:
 
-We now have the string that needs to be output contained in the string `final_msg`. The rest of the function is relatively straightforward:
-
-1. If the user has specified logs are to be emitted to standard out and the level of this log is higher than the level specified for standard out, then print `final_msg` to standard output using `printf`.
+1. If the user has specified logs are to be emitted to standard output and the level of this log is higher than the level specified for standard output, then print `final_msg` to standard output using `printf`.
 2. If the user has specified logs are to be emitted to a file and the level of this log is higher than the level specified for the log file, then print `final_msg` to the file using `fprintf`.
 3. If the user has specified logs are to be emitted to the network and the level of this log is higher than the level specified for the network, then write `final_msg` to the FIFO pipe connected to `net_handler` using `writen` (defined in `runtime_util`), to be read and processed when a connection with Dawn is made. 
 
