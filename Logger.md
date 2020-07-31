@@ -12,9 +12,9 @@ For an explanation of the different settings in `logger.config`, see the comment
 
 # Relevant Files
 
-`logger.h`: the (very simple) interface presented to the other Runtime processes for using the logger
-`logger.c`: the implementation of the logger interface
-`logger.config`: the configuration file for configuring the output settings in the 
+* `logger.h`: the (very simple) interface presented to the other Runtime processes for using the logger
+* `logger.c`: the implementation of the logger interface
+* `logger.config`: the configuration file for configuring the output settings in the 
 
 # Detailed Explanation
 
