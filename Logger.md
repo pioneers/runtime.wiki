@@ -75,6 +75,10 @@ One Dawn connects, that second step will finally succeed and the FIFO will be ab
 
 If Dawn disconnects, the thread handling the connection will be canceled and the read end of the pipe closed. When other processes try to write to that pipe, the operating system will raise a signal, `SIGPIPE`, indicating that the process attempted to write to a pipe with no readers. This is fine in our case; we know that this situation can happen. To deal with it, we install a signal handler when we initialize the logger to prepare for this exact situation, and it is called when `SIGPIPE` is generated. All the signal handler does is set `fifo_up` back to 0, indicating that the FIFO is not open for writing any more and logs to the network need to begin trying to make and open the FIFO pipe again.
 
+Below is a state machine diagram detailing how the log FIFO moves from one state to the next. If the log FIFO is down (`fifo_up = 0`), we try to create it and open it when we call `logger_init` or `log_printf` when network logging is desired. If the log FIFO is up (`fifo_up = 1`), we write to it whenever we call `log_printf`, until the read ends are closed, a `SIGPIPE` is generated, and we return back to the initial state.
+
+![Log-FIFO-State-Machine](https://github.com/pioneers/c-runtime/blob/docs_issue_68/docs/Log-FIFO-State-Machine.png)
+
 # Potential Shortcomings
 
 One small pitfall that the logger has right now is that there is no synchronization between processes to ensure that only one log is emitted at a time. If two processes happen to emit one log each at the exact same time, and the operating system performs a context switch at an unfortunate time, it is possible for logs to get duplicated, interleaved, or even dropped. 
