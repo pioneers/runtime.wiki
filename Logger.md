@@ -34,27 +34,6 @@ For an explanation of the different settings in `logger.config`, see the comment
 
 This section will attempt to explain some of the design decisions that were made for the logger, and pick apart some of the more obtuse or unclear code in the logger.
 
-## `logger.config`
-
-This discussion focuses on the contents of the `read_config_file()` function in `logger.c`, and the purpose of the `logger.config` file.
-
-Recall that we decided to use a logger configuration file so that changing the output configuration of the logger would not require recompiling all of Runtime. 
-
-We wanted to be able to output logs to more than one location, since in production it would be obviously be useful for students to see logs on their consoles (logging to network), but it would also be useful to simultaneously have Runtime output those same logs to a file on the Raspberry Pi, so that if Runtime breaks and students come to staff to help debug their robot, we can `ssh` into the robot, open up the log file, and use the logs as a starting point to figure out what went wrong.
-
-We also need the ability to independently control the levels of logs that are outputted to each location. Continuing the previous discussion, we definitely want the students to be able to see their own `print` statements on the Dawn consoles, which are logged at `INFO`. But we don't want all of those student `print` statements to also be logged onto the log file on the Raspberry Pi! That file would grow to be huge and impossible to search for warnings and errors that will probably be the source of Runtime crashes when they occur. Therefore, we need the ability to set the ability to log at `INFO` to the network, and to log at `WARN` to the file. This is why the configuration file has so many options and we need so much flexibility in the logger.
-
-Finally, the reason why we don't specify the full, absolute path of `logger.config` is purely for convenience. On different systems, the location of the `logger.config` file is going to be different (on my computer, it's `/Users/ben/Desktop/....../c-runtime/logger/logger.config`, whereas on the Raspberry Pi it's `/home/pi/c-runtime/logger/logger.config`). If we hardcoded the entire absolute path into the program, you'd have to change that path and recompile all of Runtime each time you ran it, which is annoying. So, we use the special macro `__FILE__`, which is defined to be the path of the file 
-when it was included in the compilation command of an executable that uses `logger.c`. This is better illustrated with an example.
-
-Suppose you're compiling `shm.c`. The compilation command ends up being:
-```
-gcc shm.c shm_wrapper.c ../logger/logger.c ../runtime_util/runtime_util.c -o shm
-```
-Due to this command, the `__FILE__` macro will evaluate to `../logger/logger.c` within `logger.c`, and that information is saved in the final executable.
-
-We use the value of `__FILE__` to construct the path to `logger.config`, because all we need to do is find the location of the last `/` character, and then append `logger.config` to the path starting at that location. In our example above, we start with `__FILE__ = "../logger/logger.c"`. Finding the location of the last `/` and then appending `logger.config` to it gives the path `../logger/logger.config`, which is a valid _relative_ path to the configuration file **from the directory that the `shm` executable was created.** This means that, if you were to run this executable from some other directory (for example, by doing `./shm_wrapper/shm` from the top-level directory `c-runtime`), _it won't work_ (since `../logger/logger.config` is not a valid path to the configuration file from the `c-runtime` directory).
-
 ## The `PYTHON` Log Level
 
 This level is not one of the standard log levels because it is used for one very specific purpose: printing Python tracebacks if and when student code errors. All the other logs contain a header that shows the log level, the process that generated that log, and the timestamp of the log. We don't want this header when printing Python tracebacks; we want the traceback to appear exactly as it would appear in the Python interpreter. That's why we needed a sixth "secret" level in the logger. This level has an internal representation that is between `WARN` and `ERROR`. The reason is this:
@@ -88,3 +67,24 @@ Below is a state machine diagram detailing how the log FIFO moves from one state
 Each time we call `log_printf` after the initial `logger_init` and `fifo_up` is still 0, we attempt to open the FIFO again. If the read end of the pipe is not yet ready (Dawn has not connected), `open` will fail with error code `ENXIO` and we stay at `fifo_up = 0`. Otherwise, if we successfully opened the FIFO pipe, `fifo_up = 1` and we now can write logs to the FIFO to be processed by the network handler thread.
 
 If Dawn suddenly disconnects, the network handler thread will be terminated and the read end of the pipe will be closed. The next time a process tries to write to the pipe, it will result in the signal `SIGPIPE` being generated (due to attempting to write to a pipe with no read end). We catch that signal, set `fifo_up = 0` again, and go back to trying to open the pipe each time `log_printf` is called.
+
+## `logger.config`
+
+This discussion focuses on the contents of the `read_config_file()` function in `logger.c`, and the purpose of the `logger.config` file.
+
+Recall that we decided to use a logger configuration file so that changing the output configuration of the logger would not require recompiling all of Runtime. 
+
+We wanted to be able to output logs to more than one location, since in production it would be obviously be useful for students to see logs on their consoles (logging to network), but it would also be useful to simultaneously have Runtime output those same logs to a file on the Raspberry Pi, so that if Runtime breaks and students come to staff to help debug their robot, we can `ssh` into the robot, open up the log file, and use the logs as a starting point to figure out what went wrong.
+
+We also need the ability to independently control the levels of logs that are outputted to each location. Continuing the previous discussion, we definitely want the students to be able to see their own `print` statements on the Dawn consoles, which are logged at `INFO`. But we don't want all of those student `print` statements to also be logged onto the log file on the Raspberry Pi! That file would grow to be huge and impossible to search for warnings and errors that will probably be the source of Runtime crashes when they occur. Therefore, we need the ability to set the ability to log at `INFO` to the network, and to log at `WARN` to the file. This is why the configuration file has so many options and we need so much flexibility in the logger.
+
+Finally, the reason why we don't specify the full, absolute path of `logger.config` is purely for convenience. On different systems, the location of the `logger.config` file is going to be different (on my computer, it's `/Users/ben/Desktop/....../c-runtime/logger/logger.config`, whereas on the Raspberry Pi it's `/home/pi/c-runtime/logger/logger.config`). If we hardcoded the entire absolute path into the program, you'd have to change that path and recompile all of Runtime each time you ran it, which is annoying. So, we use the special macro `__FILE__`, which is defined to be the path of the file 
+when it was included in the compilation command of an executable that uses `logger.c`. This is better illustrated with an example.
+
+Suppose you're compiling `shm.c`. The compilation command ends up being:
+```
+gcc shm.c shm_wrapper.c ../logger/logger.c ../runtime_util/runtime_util.c -o shm
+```
+Due to this command, the `__FILE__` macro will evaluate to `../logger/logger.c` within `logger.c`, and that information is saved in the final executable.
+
+We use the value of `__FILE__` to construct the path to `logger.config`, because all we need to do is find the location of the last `/` character, and then append `logger.config` to the path starting at that location. In our example above, we start with `__FILE__ = "../logger/logger.c"`. Finding the location of the last `/` and then appending `logger.config` to it gives the path `../logger/logger.config`, which is a valid _relative_ path to the configuration file **from the directory that the `shm` executable was created.** This means that, if you were to run this executable from some other directory (for example, by doing `./shm_wrapper/shm` from the top-level directory `c-runtime`), _it won't work_ (since `../logger/logger.config` is not a valid path to the configuration file from the `c-runtime` directory).
