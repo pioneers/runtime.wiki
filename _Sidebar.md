@@ -15,6 +15,12 @@
 - [Docker](https://github.com/pioneers/c-runtime/wiki/Docker)
 - [Make](https://github.com/pioneers/c-runtime/wiki/Make)
 - [Protobufs](https://github.com/pioneers/c-runtime/wiki/Protobufs)
-- [Systemd](https://github.com/pioneers/c-runtime/wiki/Systemd)
+- [systemd](https://github.com/pioneers/c-runtime/wiki/systemd)
 - [Travis](https://github.com/pioneers/c-runtime/wiki/Travis)
-- [UNIX / Systems](https://github.com/pioneers/c-runtime/wiki/UNIX-(Systems))
+- Linux System Library
+    - [Sockets]
+    - [Networking]
+    - [Pipes]
+    - [Semaphore]
+    - [Shared Memory]
+    - [Threads and Processes]    
