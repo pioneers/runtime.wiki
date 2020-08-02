@@ -18,9 +18,9 @@
 - [systemd](https://github.com/pioneers/c-runtime/wiki/systemd)
 - [Travis](https://github.com/pioneers/c-runtime/wiki/Travis)
 - Linux System Library
-    - [Sockets]
-    - [Networking]
-    - [Pipes]
-    - [Semaphore]
-    - [Shared Memory]
-    - [Threads and Processes]    
+    - [Sockets]()
+    - [Networking]()
+    - [Pipes]()
+    - [Semaphore]()
+    - [Shared Memory]()
+    - [Threads and Processes]()
