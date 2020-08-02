@@ -1,6 +1,7 @@
 ## [Home](https://github.com/pioneers/c-runtime/wiki)
 - [Runtime](https://github.com/pioneers/c-runtime/wiki/Runtime)
 - [Project Conventions](https://github.com/pioneers/c-runtime/wiki/Project-Conventions)
+- [Troubleshooting](https://github.com/pioneers/c-runtime/wiki/Troubleshooting)
 ### Components
 - [Device Handler](https://github.com/pioneers/c-runtime/wiki/Device-Handler)
 - [Network Handler](https://github.com/pioneers/c-runtime/wiki/Network-Handler)
