@@ -1,14 +1,14 @@
 ## Introduction
 
-Create an empty unit file (filename.service) for each process you want to manage and place it in /etc/systemd/system. This file describes how systemd should handle each process.
-Each unit file is split by sections, which start with [SectionName] on some line and have some settings on the lines after. Here is a description for some settings, but the rest can be found at these references.
+Create an empty unit file (`filename.service`) for each process you want to manage and place it in `/etc/systemd/system`. This file describes how `systemd` should handle each process.
+Each unit file is split by sections, which start with `[SectionName]` on some line and have some settings on the lines after. Here is a description for some settings, but the rest can be found at these references.
 
 Settings for the Unit/Install sections of unit files
 https://www.freedesktop.org/software/systemd/man/systemd.unit.html
 
 Settings for the Service section of the unit files
 https://www.freedesktop.org/software/systemd/man/systemd.service.html
-
+```
 [Unit]
 
 Description=The description for the process being managed.
@@ -24,4 +24,4 @@ Restart=Condition for restarting the process. "on-failure" means any non-zero ex
 [Install]
 
 WantedBy=A list of unit files that "want" this process to start. Basically just set it to "multi-user.target" since it's unlikely this setting will be set to anything else. Effectively, it will cause this process to start on startup.
-
+```
