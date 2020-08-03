@@ -16,7 +16,7 @@
 - [Docker](https://github.com/pioneers/c-runtime/wiki/Docker)
 - [Make](https://github.com/pioneers/c-runtime/wiki/Make)
 - [Protobufs](https://github.com/pioneers/c-runtime/wiki/Protobufs)
-- [systemd](https://github.com/pioneers/c-runtime/wiki/systemd)
+- [Systemd](https://github.com/pioneers/c-runtime/wiki/Systemd)
 - [Travis](https://github.com/pioneers/c-runtime/wiki/Travis)
 ### Systems
 - [Overview](https://github.com/pioneers/c-runtime/wiki/UNIX-(Systems))
