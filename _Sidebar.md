@@ -23,7 +23,7 @@
 <ul>
     <li>[Pipes]()</li>
     <li>[Processes]()</li>
-    <li>[Semaphores]()</li>
+    <li><a href=https://github.com/pioneers/c-runtime/wiki/Semaphores>Semaphores></a></li>
     <li><a href=https://github.com/pioneers/c-runtime/wiki/Shared-Memory>Shared Memory></a></li>
     <li><a href=https://github.com/pioneers/c-runtime/wiki/Signals>Signals</a></li>
     <li><a href=https://github.com/pioneers/c-runtime/wiki/Sockets>Sockets</a></li>
