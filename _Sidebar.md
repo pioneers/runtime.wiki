@@ -26,7 +26,7 @@
 <li>[Processes]()</li>
 <li>[Semaphores]()</li>
 <li>[Shared Memory]()</li>
-<li><a href=https://github.com/pioneers/c-runtime/wiki/Sockets><Sockets></a></li>
+<li><a href=https://github.com/pioneers/c-runtime/wiki/Sockets>Sockets</a></li>
 <li>[Threads]()</li>
 </ul>
 </details>
