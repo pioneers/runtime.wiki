@@ -11,23 +11,20 @@
 - [Lowcar](https://github.com/pioneers/c-runtime/wiki/Lowcar)
 - [Test Framework](https://github.com/pioneers/c-runtime/wiki/Test-Framework)
 ### Concepts
-<details>
-<summary><a href=https://github.com/pioneers/c-runtime/wiki/Bash>Bash</a></summary>
-
-This is how you dropdown. Put subheadings here
-
-</details>
-
+- [Bash](https://github.com/pioneers/c-runtime/wiki/Bash)
 - [Cython](https://github.com/pioneers/c-runtime/wiki/Cython)
 - [Docker](https://github.com/pioneers/c-runtime/wiki/Docker)
 - [Make](https://github.com/pioneers/c-runtime/wiki/Make)
 - [Protobufs](https://github.com/pioneers/c-runtime/wiki/Protobufs)
 - [systemd](https://github.com/pioneers/c-runtime/wiki/systemd)
 - [Travis](https://github.com/pioneers/c-runtime/wiki/Travis)
-- Linux System Library
+<details>
+<summary><a href=https://github.com/pioneers/c-runtime/wiki/UNIX-(Systems)>UNIX Systems</a></summary>
+</details>
     - [Sockets]()
     - [Networking]()
     - [Pipes]()
-    - [Semaphore]()
+    - [Semaphores]()
     - [Shared Memory]()
-    - [Threads and Processes]()
+    - [Threads]()
+    - [Processes]()
