@@ -18,15 +18,12 @@
 - [Protobufs](https://github.com/pioneers/c-runtime/wiki/Protobufs)
 - [systemd](https://github.com/pioneers/c-runtime/wiki/systemd)
 - [Travis](https://github.com/pioneers/c-runtime/wiki/Travis)
-<details>
-<summary><a href=https://github.com/pioneers/c-runtime/wiki/UNIX-(Systems)>UNIX Systems</a></summary>
-<ul>
-    <li><a href=https://github.com/pioneers/c-runtime/wiki/Pipes-and-FIFOs>Pipes and FIFOs</a></li>
-    <li><a href=https://github.com/pioneers/c-runtime/wiki/Processes>Processes</a></li>
-    <li><a href=https://github.com/pioneers/c-runtime/wiki/Semaphores>Semaphores</a></li>
-    <li><a href=https://github.com/pioneers/c-runtime/wiki/Shared-Memory>Shared Memory</a></li>
-    <li><a href=https://github.com/pioneers/c-runtime/wiki/Signals>Signals</a></li>
-    <li><a href=https://github.com/pioneers/c-runtime/wiki/Sockets>Sockets</a></li>
-    <li><a href=https://github.com/pioneers/c-runtime/wiki/Threads>Threads</a></li>
-</ul>
-</details>
+## Systems
+- [Overview](https://github.com/pioneers/c-runtime/wiki/UNIX-(Systems))
+    - [Pipes and FIFOs](https://github.com/pioneers/c-runtime/wiki/Pipes-and-FIFOs)
+    - [Processes](https://github.com/pioneers/c-runtime/wiki/Processes)
+    - [Semaphores](https://github.com/pioneers/c-runtime/wiki/Semaphores)
+    - [Shared Memory](https://github.com/pioneers/c-runtime/wiki/Shared-Memory)
+    - [Signals](https://github.com/pioneers/c-runtime/wiki/Signals)
+    - [Sockets](https://github.com/pioneers/c-runtime/wiki/Sockets)
+    - [Threads](https://github.com/pioneers/c-runtime/wiki/Threads)
