@@ -20,11 +20,11 @@
 - [Travis](https://github.com/pioneers/c-runtime/wiki/Travis)
 <details>
 <summary><a href=https://github.com/pioneers/c-runtime/wiki/UNIX-(Systems)>UNIX Systems</a></summary>
-    - [Sockets]()
     - [Networking]()
     - [Pipes]()
+    - [Processes]()
     - [Semaphores]()
     - [Shared Memory]()
+    - [Sockets](https://github.com/pioneers/c-runtime/wiki/Sockets)
     - [Threads]()
-    - [Processes]()
 </details>
