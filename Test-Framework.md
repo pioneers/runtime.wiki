@@ -39,6 +39,10 @@ To explain the usefulness of this convention, let's go through an example of a p
 
 If new features override the behavior of old features, the test case should retain the same name, but a comment added to the old Github issue referencing the new Github issue saying that the behavior has changed and the test case was modified to reflect that change in behavior. Then, go ahead and modify the test so that it passes and now verifies the new behavior.
 
+# Writing Tests
+
+explaining the ticking steps to make the test output consistent
+
 # Details
 
 This section does a deep dive into some of the more obtuse and quirky parts of the test framework that we felt needed some explanation.
@@ -95,7 +99,34 @@ TODO: add a diagram here explaining the above
 
 @levincent06
 
-## `net_handler_client` Output Suppression
+## `net_handler_client` Output Dump and Suppression
+
+One way to think about `net_handler_client` is it acts like a fake Dawn and fake Shepherd at the same time. Therefore, the `net_handler_client` needs to display all of the messages that it receives from Runtime to the screen in a human-readable way, as if it were Shepherd or Dawn. So, when `net_handler_client` first starts up `net_handler`, it waits for the process to start up, and then it connects to the Shepherd TCP, Dawn TCP, and Dawn UDP output ports from that `net_handler` process to capture all the outputs coming from Runtime.
+
+After this is set up, any logs that are sent out by Runtime to be read by Dawn are captured by `net_handler_client` and outputted to the terminal—this is what you see when you use `net_handler_cli`. The same is true for challenge data messages sent out by Runtime to be read by Dawn or Shepherd—`net_handler_client` captures it all and outputs it to the screen. This is the output dumping mechanism of `net_handler_client`.
+
+There are two problems with dumping everything that is received to the screen, however:
+1) If excessive logs are printed to the screen (perhaps due to test student code that was purposefully written to generate a lot of log messages), it would render the CLI basically unusable because messages would be printing out at an extremely high rate (making it impossible to enter in new commands), and it may break the tests because the output capturing mechanism may not be able to keep up with all of the data coming in on the logs (the time it takes to resize the output buffer would cause some output to be dropped or corrupted). Additionally, Travis has a hard limit on how long a build log can be; if student code generates 1000 logs in one second, that's 1000 logs in the Travis build log, which would probably break our build when the build log becomes too long.
+2) Once a gamepad state message is sent to Runtime on UDP, Runtime starts sending back UDP packets at around 100 Hz with device data. If we dumped all of the received device data messages on UDP to the screen as they came, the same problems described in the first case would apply. Basically, `net_handler_client` would generate too much output.
+These two points are why we have the output suppression mechanism, so that we don't see all of the output when using `net_handler_cli` or when writing tests.
+
+Output suppression is done by having two file pointers to output locations open at any given time: one to standard output (`stdout`), and the other to `/dev/null`, which is a dummy file on your system that you can write to that won't save any of the data (think of it as basically a garbage can where you can write unneeded data to get rid of it). When we need to suppress output, we direct output to `/dev/null`, and when we want to view output, we direct it to `stdout`. By default, UDP output is suppressed (because `net_handler` sends device data to Dawn at around 100 Hz, which we don't want to see by default) and TCP output is enabled (because we only want to suppress output when we get excessive numbers of logs from the system, otherwise we want to see it). 
+
+The condition for suppressing TCP output is controlled by the three constants in the `output_dump` function in `net_handler_client`: `sample_size`, `disable_threshold`, and `enable_threshold`. If `sample_size` number of logs, all within `disable_threshold` milliseconds of each other arrive from Dawn, then TCP output will be suppressed. TCP output is only enabled again when the time between two incoming TCP messages is larger than `enable_threshold`.
+
+The way to enable UDP output is by calling the `print_next_dev_data` function in `net_handler_client`. What this will do is set a lock-protected global flag to 1. This causes the output location for UDP to be temporarily set to `stdout`. Once the next UDP packet arrives from Dawn, it is printed to the screen and then the output location for UDP is immediately set back to point at `/dev/null` to continue suppressing output.
+
+Below is a diagram that helps visualize the output suppression mechanism:
+
+TODO: diagram here explaining the above
+
+One last point to make. You may wonder why output suppression has to write to `/dev/null`, i.e. why don't we just ignore the messages coming in on a socket when we want to suppress output? The answer lies in a very subtle implementation detail of sockets. Basically, when messages arrive on sockets, they arrive asynchronously—the program that is using that socket on the machine has no control over when data will arrive on the socket. Therefore, the data is first stored by the operating system _in a temporary buffer_, so when the program calls `read` on the socket, the operating system can feed the data in that temporary buffer to the program.
+
+If we simply ignore all input coming from the socket when we want to suppress output, the temporary buffer would quickly fill and incoming data would no longer be able to be put into the buffer. Moreover, when output becomes enabled again, what we read is NOT the most recent data to arrive on the socket. We would be reading the first message that was suppressed out from the temporary buffer, which is not what we want. So, we have to constantly be reading any incoming data from the socket out of that temporary buffer, **even when we are suppressing output**. It's just that when we suppress output, we don't want to read the data out and send it out `stdout` to be printed. We must dump that data that we read out to `/dev/null` to get rid of it.
+
+Below is a diagram explaining the difference between the two approaches: ignoring when suppressing output (incorrect) and reading out and dumping to `/dev/null` to suppress (correct):
+
+TODO: diagram explaining the above
 
 ## Output Capture When Running Tests
 
