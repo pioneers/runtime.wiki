@@ -1,14 +1,14 @@
 # Executor
 
-This `executor`'s jobs is to understand the student API and execute the student code using the corresponding Runtime functions. 
+This `executor`'s jobs is to understand the student API and execute the student code using the corresponding Runtime functions. This process is probably the most delicate as it has to accommodate any type of student code. 
 
 ## Details
 
 ### Student API
-The student API is written in Cython, which is a static compiler for Python. It provides static typing and lets you easily call C functions within Python. You can read the documentation at https://cython.readthedocs.io/en/latest/index.html. The specification for the API functions can be read
+The student API is written in Cython, which is a static compiler for Python to C. It provides static typing and lets you easily call C functions within Python. You can read the documentation at https://cython.readthedocs.io/en/latest/index.html. The specification for the API functions can be read
 here https://pioneers.berkeley.edu/software/robot_api.html. 
 
-In Cython, the `.pxd` files act as header files while `.pyx` files act as source files. In `studentapi.pxd`, you will see many extern declarations to C files. In `studentapi.pyx`, each API function converts the Python arguments into C arguments and calls the corresponding C functions to access shared memory. The only exception is `Robot.run` and `Robot.is_running` which are purely Python and use the Python `threading` module to run a robot action asynchronously to the main thread. 
+In Cython, the `.pxd` files act as header files while `.pyx` files act as source files. In `runtime.pxd`, you will see many extern declarations to C files in Runtime. In `studentapi.pyx`, each API function converts the Python arguments into C arguments and calls the corresponding `shm_wrapper` C functions to access shared memory. The only exception is `Robot.run` and `Robot.is_running` which are purely Python and use the Python `threading` module to run a robot action asynchronously to the main thread. 
 
 ### Executor Process
 This process will read the current `mode` from the `shm_wrapper_aux` which will be supplied by the `net_handler`. Then whenever the `mode` changes to `AUTO` or `TELEOP`, the `main` function will create a new subprocess to run the new mode, using `fork` and `run_mode`. If `mode` changes to `IDLE`, it will kill the previously running process using `kill_subprocess`. To avoid any robot safety concerns, we must also reset the robot parameters on `IDLE`, which is done with `reset_params`. The `main` function handling the mode changes will loop forever and is only cancellable by sending a SIGINT signal.
