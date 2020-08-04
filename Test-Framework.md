@@ -1,6 +1,9 @@
 # The Importance of Testing
 
-Testing is a major part of any software project, for many reasons. First, it allows us to verify that a given feature is working as expected when a new feature is added. Second, when we add a new feature, having existing tests allow us to verify that that new feature doesn't break existing behavior. And third, tests also serve as a form of documentation when done well. If you think about it, when we make a new change and get all tests to pass, what we are really doing is documenting the current behavior of the system with all of our tests. In the future, if and when that behavior is modified, that test will fail, notifying us that this behavior has changed. We can then decide if this failure was intentional/expected (and change the test to match the new behavior), or if we have caught a bug (and we need to back and change the implementation of the new feature).
+Testing is a major part of any software project, for many reasons:
+1. It allows us to verify that a given feature is working as expected when a new feature is added. 
+2. When we add a new feature, having existing tests allow us to verify that that new feature doesn't break existing behavior. 
+3. Tests also serve as a form of documentation when done well. If you think about it, when we make a new change and get all tests to pass, what we are really doing is documenting the current behavior of the system with all of our tests. In the future, if and when that behavior is modified, that test will fail, notifying us that this behavior has changed. We can then decide if this failure was intentional/expected (and change the test to match the new behavior), or if we have caught a bug (and we need to go back and change the implementation of the new feature).
 
 # Runtime Test Framework Overview
 
@@ -20,9 +23,9 @@ This means that in order to test Runtime, we need three things:
 
 The first point is accomplished by writing functions in _the process clients_ that start and stop their respective processes. For example, the `net_handler_client` has two functions, `net_handler_start` and `net_handler_stop`, which spawn and kill `net_handler` running locally on the machine.
 
-The second point is accomplished by writing additional functions in the process clients for the tests to call to either send Runtime input or retrieve/examine its output. For example, `shm_client` has the `print_shm` function, for example, which prints out the state of shared memory at that time for use in verifying the state of the system.
+The second point is accomplished by writing additional functions in the process clients for the tests to call to either send Runtime input or retrieve/examine its output. For example, `shm_client` has the `print_shm` function, which prints out the state of shared memory at that time for use in verifying the state of the system.
 
-The third point is accomplished by the aforementioned `print_shm` function to examine the state of Runtime (virtually all of Runtime's static internal state is contained within shared memory) and special functions in `net_handler_client` that "dump" received TCP and UDP data from Runtime by Dawn and Shepherd to the screen. So, when using `net_handler_client`, the output you see on the screen is exactly what you would see in the Dawn console by the student.
+The third point is accomplished by the aforementioned `print_shm` function to examine the state of Runtime (virtually all of Runtime's static internal state is contained within shared memory) and special functions in `net_handler_client` that "dump" received TCP and UDP data from Runtime to the screen. So, when using `net_handler_client`, the output you see on the screen is exactly what you would see in the Dawn console by the student.
 
 ## Test Naming Convention
 
@@ -50,7 +53,7 @@ Starting the corresponding process is done by forking the program, and then call
 
 For each process in Runtime (and shared memory), there is also a corresponding **CLI** for that process. The CLI is **a process that _uses the corresponding client_** to allow a user to interact with the corresponding Runtime process via the command line. This is really useful for getting to know Runtime, or just poking the system around manually. The CLIs also provide a way to test the test framework and clients manually, without trying to write tests to test if the clients are working.
 
-**All of the interfaces provided by all of the clients _COMBINED_, plus the functions provided in `test.h`, make up the functions that are available for use in automated tests in `tests/integration`.** This combined interface should give the test the ability to start and stop any Runtime process, to retrieve the output and examine the state of Runtime, and to provide inputs to the system. The diagram below shows the relationship between an automated test, the `net_handler_cli`, `net_handler_client`, and `net_handler` itself (this diagram applies in general (sort of—more caveats later) to all Runtime client/CLI/process trios:
+**All of the interfaces provided by all of the clients _COMBINED_, plus the functions provided in `test.h`, make up the functions that are available for use in automated tests in `tests/integration`.** This combined interface should give the test the ability to start and stop any Runtime process, to retrieve the output and examine the state of Runtime, and to provide inputs to the system. The diagram below shows the relationship between an automated test, the `net_handler_cli`, `net_handler_client`, and `net_handler` itself (this diagram applies in general (sort of—more caveats later) to all Runtime client/CLI/process trios):
 
 TODO: add a diagram here kinda similar to the one Vincent had about `dev_handler_client` when planning.
 
@@ -68,7 +71,7 @@ Suppose I have a directory called `foo` and I have a file `bar.py` and another f
 
 In `executor`, we normally execute `studentcode.py`, which is located in the `executor` directory. In order for `executor` to run student code, it must import it as a module. (More on this in [the executor wiki](https://github.com/pioneers/c-runtime/wiki/Executor).) So, we essentially do an `import studentcode` and voila, we can access all of the student code functions in `executor`. The problem is that when you try to import a module that is _outside_ the directory that you're in, Python doesn't know where to begin to look for those modules! (This is actually smart, you don't want Python to go searching your entire file system for a module, which would take forever.) This is the problem that we run into when trying to import modules in `tests/student_code` from `executor`.
 
-The way to tell Python where to look for imports is by using the `PYTHONPATH` environment variable. In other words, if we're in the `executor` folder and we add `../tests/student_code` to `PYTHONPATH`, all of a sudden `executor` will know to search in that folder for modules, and will find the sample student code for the tests.
+The way to tell Python where to look for modules is by using the `PYTHONPATH` environment variable. In other words, if we're in the `executor` folder and we add `../tests/student_code` to `PYTHONPATH`, all of a sudden `executor` will know to search in that folder for modules, and will find the sample student code for the tests.
 
 There are two places where we would like the ability to add that folder to the `PYTHONPATH` environment variable:
 1. In automated tests, to supply `executor` with student code to run tests on
