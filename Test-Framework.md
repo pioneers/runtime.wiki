@@ -5,7 +5,7 @@ Testing is a major part of any software project, for many reasons:
 2. When we add a new feature, having existing tests allow us to verify that that new feature doesn't break existing behavior. 
 3. Tests also serve as a form of documentation when done well. If you think about it, when we make a new change and get all tests to pass, what we are really doing is documenting the current behavior of the system with all of our tests. In the future, if and when that behavior is modified, that test will fail, notifying us that this behavior has changed. We can then decide if this failure was intentional/expected (and change the test to match the new behavior), or if we have caught a bug (and we need to go back and change the implementation of the new feature).
 
-# Runtime Test Framework Overview
+# Overview
 
 Our test framework contains two broad parts:
 
@@ -27,7 +27,7 @@ The second point is accomplished by writing additional functions in the process 
 
 The third point is accomplished by the aforementioned `print_shm` function to examine the state of Runtime (virtually all of Runtime's static internal state is contained within shared memory) and special functions in `net_handler_client` that "dump" received TCP and UDP data from Runtime to the screen. So, when using `net_handler_client`, the output you see on the screen is exactly what you would see in the Dawn console by the student.
 
-## Test Naming Convention
+# Test Naming Convention
 
 Test Cases (`tc`s) are named like so: `tc_<Github issue number>_<test number>`. The Github issue number is the number of the Github issue that defined that behavior, not the issue that called for the tests. In other words, suppose there is an issue that calls for a certain new feature in Runtime to be added. It's common for there to be a separate issue that is made for writing tests to make sure the new behavior caused by that new feature is being implemented. The `tc` name should reference the issue in which the new feature is described, not the issue that calls for the tests. This is so that if and when that test fails in the future, the person whose changes are causing that test to fail can go back to that Github issue and read the exact definition of the feature for which the failing test was written to test. The "exception" to this rule is our first set of tests, which all reference Github issue 68. That issue contains a link to a master document describing the behavior of Runtime at the time of version 1.0, and so all of the tests in that first set were written to verify Runtime version 1.0 (and to verify that this test framework was functional).
 
