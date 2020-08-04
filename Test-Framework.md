@@ -47,7 +47,7 @@ The way this is currently done is each `net_handler_client` function currently h
 
 Care must also be taken when writing sample student code for tests; if the student code calls the `print` function, the output will show up as a log in Dawn. If a test is written so that the student code prints while a mode is being changed, for example, **the test will be inconsistent**. Sometimes the student print will execute and will show up in Dawn before the mode is changed; sometimes the mode change will happen first and the print will not show up. When designing the test, you must take all of that into account and make sure you know exactly what you want the system to do.
 
-The table below shows the timeline of events in the executor sanity test, `tc_68_2`, and what each input generates in the test log. This test loads in some code that prints something out every 2 seconds in autonomous mode, and errors immediately in teleop mode. The key takeaway is on time step #7, this sleep is crucial. If that sleep was not put there, then we would be sending the robot into IDLE mode at the same time as the student code is supposed to be printing something out. Depending on the order of events, that print may or may not occur, resulting in an inconsistent test.
+The table below shows the timeline of events in the executor sanity test, `tc_68_2`, and what each input generates in the test log. This test loads in some code that prints something out every 2 seconds in autonomous mode, and errors immediately in teleop mode.
 
 | Time Step (seconds) | Action               | Expected Output                |
 |---------------------|----------------------|--------------------------------|
@@ -57,14 +57,15 @@ The table below shows the timeline of events in the executor sanity test, `tc_68
 | 4                   | send_start_pos RIGHT | N/A                            |
 | 5                   | send_run_mode AUTO   | first print from student code  |
 | 6                   | print_shm            | current state of shm           |
-| 7                   | sleep 1              | second print from student code |
-| 8                   | send_run_mode IDLE   | N/A                            |
-| 9                   | print_shm            | current state of shm           |
-| 10                  | send_run_mode TELEOP | error from student code        |
-| 11                  | print_shm            | current state of shm           |
-| 12                  | send_run_mode IDLE   | N/A                            |
-| 13                  | print_shm            | current state of shm           |
-| 14+                 | (test continues)     | ...                            |
+| 7                   | sleep 2              | second print from student code |
+| 8                   | "                    | N/A                            |
+| 9                   | send_run_mode IDLE   | N/A                            |
+| 10                  | print_shm            | current state of shm           |
+| 11                  | send_run_mode TELEOP | error from student code        |
+| 12                  | print_shm            | current state of shm           |
+| 13                  | send_run_mode IDLE   | N/A                            |
+| 14                  | print_shm            | current state of shm           |
+| 15+                 | (test continues)     | ...                            |
 
 # Details
 
