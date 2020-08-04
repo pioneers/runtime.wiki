@@ -20,7 +20,7 @@ Check that the challenge socket and the log FIFO are reset by removing them if t
 ```
 ls /tmp
 ```
-and if you see either `challenge.sock` or `log-fifo` in the output, remove them with `rm tmp/challenge.sock` and `rm tmp/log-fifo`, respectively.
+and if you see either `challenge.sock` or `log-fifo` in the output, remove them with `rm /tmp/challenge.sock` and `rm /tmp/log-fifo`, respectively.
 
 Check that the shared memory is removed if it exists. Do:
 ```
