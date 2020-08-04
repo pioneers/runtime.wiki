@@ -88,7 +88,7 @@ Crucially, in the `start` function, the parent calls `shm_init` after waiting fo
 
 TODO: add a diagram here explaining the above
 
-## 'dev_handler_client` Quirks; Test Devices
+## `dev_handler_client` Quirks; Test Devices
 
 @levincent06
 
