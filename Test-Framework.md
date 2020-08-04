@@ -12,9 +12,9 @@ Our test framework contains two broad parts:
 1. Command Line Interfaces (CLIs) which are tools that allow you to treat Runtime as a "black box" and provide it inputs by pretending to be Dawn, Shepherd, or Arduino devices connecting / disconnecting from Runtime.
 2. Automated Testing which allows us to do the three points mentioned above
 
-At an extremely high level, the way we test Runtime is by "black-boxing" it, i.e. we try to abstract Runtime itself away as just a "function" (a black box) that receives input and generates some output as a result of those inputs. The inputs and outputs that we receive can be visualized in the following diagram:
+At an extremely high level, the way we test Runtime is by "black-boxing" it, i.e. we try to abstract Runtime itself away as just a "function" (a black box) that receives input and generates some output as a result of those inputs. The inputs and outputs that we receive can be visualized in the following diagram (`docs/Runtime-Black-Box.png`):
 
-TODO: add a diagram here showing the inputs and outputs of Runtime
+![Runtime-Black-Box](https://github.com/pioneers/c-runtime/blob/docs_issue_68/docs/Runtime-Black-Box.png)
 
 This means that in order to test Runtime, we need three things:
 1. Some way to "spawn" Runtime locally on a computer, without any external stimuli (ex. Shepherd connecting, Dawn connecting, devices connecting...)
@@ -65,13 +65,13 @@ Starting the corresponding process is done by forking the program, and then call
 
 For each process in Runtime (and shared memory), there is also a corresponding **CLI** for that process. The CLI is **a process that _uses the corresponding client_** to allow a user to interact with the corresponding Runtime process via the command line. This is really useful for getting to know Runtime, or just poking the system around manually. The CLIs also provide a way to test the test framework and clients manually, without trying to write tests to test if the clients are working.
 
-**All of the interfaces provided by all of the clients _COMBINED_, plus the functions provided in `test.h`, make up the functions that are available for use in automated tests in `tests/integration`.** This combined interface should give the test the ability to start and stop any Runtime process, to retrieve the output and examine the state of Runtime, and to provide inputs to the system. The diagram below shows the relationship between an automated test, the `net_handler_cli`, `net_handler_client`, and `net_handler` itself (this diagram applies in general (sort of—more caveats later) to all Runtime client/CLI/process trios):
+**All of the interfaces provided by all of the clients _COMBINED_, plus the functions provided in `test.h`, make up the functions that are available for use in automated tests in `tests/integration`.** This combined interface should give the test the ability to start and stop any Runtime process, to retrieve the output and examine the state of Runtime, and to provide inputs to the system. The diagram below shows the relationship between an automated test, the `net_handler_cli`, `net_handler_client`, and `net_handler` itself (this diagram applies in general (sort of—more caveats later) to all Runtime client/CLI/process trios) (`docs/CLI-Client-Test-Relationship.png`):
 
-TODO: add a diagram here kinda similar to the one Vincent had about `dev_handler_client` when planning.
+![CLI-Client-Test-Relationship](https://github.com/pioneers/c-runtime/blob/docs_issue_68/docs/CLI-Client-Test-Relationship.png)
 
-Below is a diagram showing the typical usage of a client (here, `net_handler_client` is used as an example) and the lifetime of the spawned `net_handler` process:
+Below is a diagram showing the typical usage of a client (here, `net_handler_client` is used as an example) and the lifetime of the spawned `net_handler` process (`docs/Client-Lifetime.png`):
 
-TODO: add a digram here showing the above
+![Client-Lifetime](https://github.com/pioneers/c-runtime/blob/docs_issue_68/docs/Client-Lifetime.png)
 
 ## Modifying the `PYTHONPATH` for the Executor
 
@@ -99,9 +99,9 @@ The `shm_client` is unlike the other clients in that it does not spawn a process
 
 Therefore, the `shm_client` `start` function calls `execlp` on the `shm_start` executable in the child process after the call to `fork`, which starts the `shm_start` function. The parent process then calls `waitpid` to wait for the child (`shm_start`) to finish, before returning. Similarly, the `shm_client` `stop` function calls `execlp` on the `shm_stop` executable in the child process after the call to `fork`, and the parent process waits for the child (`shm_stop`) to finish, before returning.
 
-Crucially, in the `start` function, the parent calls `shm_init` after waiting for the child to finish. This allows the program using the `shm_client` to view the contents of shared memory by calling the `print_shm` function (useful in both the CLI and in tests). Without it, the `print_shm` function would generate a segmentation fault because the semaphores and shared memory blocks would not have been initialized yet. The following is a timeline of events for `shm_client`:
+Crucially, in the `start` function, the parent calls `shm_init` after waiting for the child to finish. This allows the program using the `shm_client` to view the contents of shared memory by calling the `print_shm` function (useful in both the CLI and in tests). Without it, the `print_shm` function would generate a segmentation fault because the semaphores and shared memory blocks would not have been initialized yet. The following is a timeline of events for `shm_client` (`docs/Shm-Client`):
 
-TODO: add a diagram here explaining the above
+![Shm-Client](https://github.com/pioneers/c-runtime/blob/docs_issue_68/docs/Shm-Client.png)
 
 ## `dev_handler_client` Quirks; Test Devices
 
@@ -124,24 +124,26 @@ The condition for suppressing TCP output is controlled by the three constants in
 
 The way to enable UDP output is by calling the `print_next_dev_data` function in `net_handler_client`. What this will do is set a lock-protected global flag to 1. This causes the output location for UDP to be temporarily set to `stdout`. Once the next UDP packet arrives from Dawn, it is printed to the screen and then the output location for UDP is immediately set back to point at `/dev/null` to continue suppressing output.
 
-Below is a diagram that helps visualize the output suppression mechanism:
+Below is a diagram that helps visualize the output suppression mechanism (`docs/Net-Client-Output-Suppression.png`):
 
-TODO: diagram here explaining the above
+![Net-Client-Output-Suppression](https://github.com/pioneers/c-runtime/blob/docs_issue_68/docs/Net-Client-Output-Suppression.png)
 
 One last point to make. You may wonder why output suppression has to write to `/dev/null`, i.e. why don't we just ignore the messages coming in on a socket when we want to suppress output? The answer lies in a very subtle implementation detail of sockets. Basically, when messages arrive on sockets, they arrive asynchronously—the program that is using that socket on the machine has no control over when data will arrive on the socket. Therefore, the data is first stored by the operating system _in a temporary buffer_, so when the program calls `read` on the socket, the operating system can feed the data in that temporary buffer to the program.
 
 If we simply ignore all input coming from the socket when we want to suppress output, the temporary buffer would quickly fill and incoming data would no longer be able to be put into the buffer. Moreover, when output becomes enabled again, what we read is NOT the most recent data to arrive on the socket. We would be reading the first message that was suppressed out from the temporary buffer, which is not what we want. So, we have to constantly be reading any incoming data from the socket out of that temporary buffer, **even when we are suppressing output**. It's just that when we suppress output, we don't want to read the data out and send it out `stdout` to be printed. We must dump that data that we read out to `/dev/null` to get rid of it.
 
-Below is a diagram explaining the difference between the two approaches: ignoring when suppressing output (incorrect) and reading out and dumping to `/dev/null` to suppress (correct):
+Below is a diagram explaining the difference between the two approaches: ignoring when suppressing output (incorrect) and reading out and dumping to `/dev/null` to suppress (correct) (`docs/Dump-To-Dev-Null`):
 
-TODO: diagram explaining the above
+![Dump-To-Dev-Null](https://github.com/pioneers/c-runtime/blob/docs_issue_68/docs/Dump-To-Dev-Null.png)
 
 ## Output Capture When Running Tests
 
-Recall that in order to actually verify that the series of inputs given in a test are resulting in the proper behavior of the system, we need to be able to "record" the output generated by Runtime during the test and save it for comparison at some later point. It would also be useful if the output of the test was recorded while also being output to the screen, so that someone running the test can observe the output of the test in real time. This is trickier than it sounds, and is best shown with a diagram. The setup to make this all work is done in the `start_test` function in `test.c`. At the conclusion of the test, input and output are returned to normal in the `end_test` function in `test.c`. (The following diagram can be found in `docs/Test-Output-Redirect-Logic.png`.)
+Recall that in order to actually verify that the series of inputs given in a test are resulting in the proper behavior of the system, we need to be able to "record" the output generated by Runtime during the test and save it for comparison at some later point. It would also be useful if the output of the test was recorded while also being output to the screen, so that someone running the test can observe the output of the test in real time. This is trickier than it sounds, and is best shown with a diagram. The setup to make this all work is done in the `start_test` function in `test.c`. At the conclusion of the test, input and output are returned to normal in the `end_test` function in `test.c`.
 
 The key to getting the output to still go to the terminal is that after we send `stdout` to the write end of the pipe, `stderr` stays attached to the terminal, which we can then use to print things to the terminal while `stdout` pointing at the write end of the pipe.
 
 If you are unfamiliar with pipes, please read the [wiki page on pipes](https://github.com/pioneers/c-runtime/wiki/Pipes-and-FIFOs) first.
+
+(`docs/Test-Output-Redirect-Logic.png`):
 
 ![Test-Output-Redirect-Logic](https://github.com/pioneers/c-runtime/blob/docs_issue_68/docs/Test-Output-Redirect-Logic.png)
