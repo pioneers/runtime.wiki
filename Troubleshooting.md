@@ -5,14 +5,14 @@ If Runtime doesn't start up or exit properly, check to make sure there are no re
 ## Process Cleanup
 
 Check for residual processes or services:
-```
-ps -ef | grep pi
-```
+
+    ps -fH -u pi
+
 lists all processes owned by the `pi` user on the Raspberry Pi. If you see anything Runtime-related, for example:
 ```
-pi       23623     1  0 11:41 pts/1    00:00:00 ./shm
+pi       23623     1  0 11:41 pts/1    00:00:00 ./net_handler
 ```
-kill the process by sending it SIGINT with `kill -6 23623` where you replace the `23623` with whatever the process ID of the residual process is.
+kill the process by sending it SIGINT with `kill -INT 23623` where you replace the `23623` with whatever the process ID of the residual process is.
 
 ## Files / Object Cleanup
 
