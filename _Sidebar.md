@@ -2,6 +2,7 @@
 - [Runtime](https://github.com/pioneers/c-runtime/wiki/Runtime)
 - [Project Conventions](https://github.com/pioneers/c-runtime/wiki/Project-Conventions)
 - [Troubleshooting](https://github.com/pioneers/c-runtime/wiki/Troubleshooting)
+
 ### Components
 - [Device Handler](https://github.com/pioneers/c-runtime/wiki/Device-Handler)
 - [Network Handler](https://github.com/pioneers/c-runtime/wiki/Network-Handler)
@@ -10,7 +11,8 @@
 - [Logger](https://github.com/pioneers/c-runtime/wiki/Logger)
 - [Lowcar](https://github.com/pioneers/c-runtime/wiki/Lowcar)
 - [Test Framework](https://github.com/pioneers/c-runtime/wiki/Test-Framework)
-### Concepts
+
+### Tools/Libraries
 - [Bash](https://github.com/pioneers/c-runtime/wiki/Bash)
 - [Cython](https://github.com/pioneers/c-runtime/wiki/Cython)
 - [Docker](https://github.com/pioneers/c-runtime/wiki/Docker)
@@ -18,7 +20,8 @@
 - [Protobufs](https://github.com/pioneers/c-runtime/wiki/Protobufs)
 - [Systemd](https://github.com/pioneers/c-runtime/wiki/Systemd)
 - [Travis](https://github.com/pioneers/c-runtime/wiki/Travis)
-### Systems
+
+### Systems Concepts
 - [Overview](https://github.com/pioneers/c-runtime/wiki/UNIX-(Systems))
     - [Pipes and FIFOs](https://github.com/pioneers/c-runtime/wiki/Pipes-and-FIFOs)
     - [Processes](https://github.com/pioneers/c-runtime/wiki/Processes)
