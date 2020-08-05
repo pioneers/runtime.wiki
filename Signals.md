@@ -45,7 +45,7 @@ The only other place that we use signals is in the logger. When you have a pipe 
 
 # Additional Resources
 
-[GeeksForGeeks Page](https://www.geeksforgeeks.org/signals-c-language/)
-[man7 Page for Signals](https://man7.org/linux/man-pages/man7/signal.7.html)
-[`signal()` Specification](https://pubs.opengroup.org/onlinepubs/7908799/xsh/signal.html)
-['kill()` Specification](https://pubs.opengroup.org/onlinepubs/7908799/xsh/kill.html)
+- [GeeksForGeeks Page](https://www.geeksforgeeks.org/signals-c-language/)
+- [man7 Page for Signals](https://man7.org/linux/man-pages/man7/signal.7.html)
+- [`signal()` Specification](https://pubs.opengroup.org/onlinepubs/7908799/xsh/signal.html)
+- ['kill()` Specification](https://pubs.opengroup.org/onlinepubs/7908799/xsh/kill.html)
