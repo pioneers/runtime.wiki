@@ -15,10 +15,10 @@
 ### Tools/Libraries
 - [Bash](https://github.com/pioneers/c-runtime/wiki/Bash)
 - [Cython](https://github.com/pioneers/c-runtime/wiki/Cython)
-- [Python C API](https://github.com/pioneers/c-runtime/wiki/Python-C-API)
 - [Docker](https://github.com/pioneers/c-runtime/wiki/Docker)
 - [Make](https://github.com/pioneers/c-runtime/wiki/Make)
 - [Protobufs](https://github.com/pioneers/c-runtime/wiki/Protobufs)
+- [Python C API](https://github.com/pioneers/c-runtime/wiki/Python-C-API)
 - [Systemd](https://github.com/pioneers/c-runtime/wiki/Systemd)
 - [Travis](https://github.com/pioneers/c-runtime/wiki/Travis)
 
