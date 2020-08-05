@@ -138,7 +138,7 @@ Output suppression is done by having two file pointers to output locations open 
 
 The condition for suppressing TCP output is controlled by the three constants in the `output_dump` function in `net_handler_client`: `sample_size`, `disable_threshold`, and `enable_threshold`. If `sample_size` number of logs, all within `disable_threshold` milliseconds of each other arrive from Dawn, then TCP output will be suppressed. TCP output is only enabled again when the time between two incoming TCP messages is larger than `enable_threshold`.
 
-The way to enable UDP output is by calling the `print_next_dev_data` function in `net_handler_client`. What this will do is set a lock-protected global flag to 1. This causes the output location for UDP to be temporarily set to `stdout`. Once the next UDP packet arrives from Dawn, it is printed to the screen and then the output location for UDP is immediately set back to point at `/dev/null` to continue suppressing output.
+The way to enable UDP output is by calling the `print_next_dev_data` function in `net_handler_client`. What this will do is set a lock-protected global flag to 1. This causes the output location for UDP to be temporarily set to `stdout`. Once the next UDP packet arrives from Dawn, it is printed to the screen; then the output location for UDP is immediately set back to point at `/dev/null` and the lock-protected global flag set back to 0 to continue suppressing output.
 
 Below is a diagram that helps visualize the output suppression mechanism (`docs/Net-Client-Output-Suppression.png`):
 
