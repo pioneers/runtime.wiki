@@ -1,13 +1,12 @@
 ## Introduction
 
-Create an empty unit file (`filename.service`) for each process you want to manage and place it in `/etc/systemd/system`. This file describes how `systemd` should handle each process.
-Each unit file is split by sections, which start with `[SectionName]` on some line and have some settings on the lines after. Here is a description for some settings, but the rest can be found at these references.
+Systemd is a set of tools on Linux used to configure the behavior of processes with regards to when they startup, what happens before/after they startup, what to do when they error, etc. This provides a robust backend for all processes in Runtime by allowing those processes to start in a specific order after the device boots up and handling any errors appropriately.
 
-Settings for the Unit/Install sections of unit files
-https://www.freedesktop.org/software/systemd/man/systemd.unit.html
+In systemd, each process is configured by its corresponding unit file. Unit files should have the `.service` extension and be placed in the `/etc/systemd/system` directory. This file describes how `systemd` should handle each process.
 
-Settings for the Service section of the unit files
-https://www.freedesktop.org/software/systemd/man/systemd.service.html
+## Unit Files
+
+Each unit file is split by sections, which start with `[SectionName]` on one line and have settings on the following lines. Here is a description for some of the settings. Check the links in [Additional Resources](#additional-resources) for more settings.
 
 [Unit]
 
@@ -24,3 +23,15 @@ https://www.freedesktop.org/software/systemd/man/systemd.service.html
 [Install]
 
 `WantedBy=`A list of unit files that "want" this process to start. Basically just set it to "multi-user.target" since it's unlikely this setting will be set to anything else. Effectively, it will cause this process to start on startup.
+
+
+## Additional Resources
+
+* [Tutorial on systemd commands](https://www.digitalocean.com/community/tutorials/systemd-essentials-working-with-services-units-and-the-journal)
+
+* [Tutorial on systemd unit files](https://www.digitalocean.com/community/tutorials/understanding-systemd-units-and-unit-files)
+
+* [Settings for the Unit/Install sections of unit files](https://www.freedesktop.org/software/systemd/man/systemd.unit.html)
+
+* [Settings for the Service section of the unit files](https://www.freedesktop.org/software/systemd/man/systemd.service.html)
+
