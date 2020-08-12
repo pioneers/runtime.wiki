@@ -9,7 +9,7 @@
 - [Executor](https://github.com/pioneers/c-runtime/wiki/Executor)
 - [Shared Memory Wrapper](https://github.com/pioneers/c-runtime/wiki/Shared-Memory-Wrapper)
 - [Logger](https://github.com/pioneers/c-runtime/wiki/Logger)
-- [Lowcar](https://github.com/pioneers/c-runtime/wiki/Lowcar)
+- [Lowcar Devices](https://github.com/pioneers/c-runtime/wiki/Lowcar-Devices)
 - [Lowcar Protocol](https://github.com/pioneers/c-runtime/wiki/Lowcar-Protocol)
 - [Test Framework](https://github.com/pioneers/c-runtime/wiki/Test-Framework)
 
