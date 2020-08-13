@@ -91,7 +91,7 @@ This function destroys the specified mutex. Be careful, and make sure not to des
 
 ## Conditional Variables
 
-Conditional variables are also conceptually difficult to understand, but again, the functions you need to know in order to use them are relatively straightforward. They are briefly presented below:
+Conditional variables are also conceptually difficult to understand and the functions (especially `pthread_cond_wait()` have some caveats). They are briefly presented below. In the following discussion, the thread that is waiting on another thread to finish some work is called the _waiting thread_, and the thread that is doing the work is called the _working thread_.
 
 ```
 int pthread_cond_init(pthread_cond_t *cond, const pthread_condattr_t *attr);
@@ -101,16 +101,22 @@ This function initializes a conditional variable (which is of type `pthread_cond
 ```
 int pthread_cond_wait(pthread_cond_t *cond, pthread_mutex_t *mutex);
 ```
-This function, in one sentence, blocks a thread on the given conditional variable with the given mutex until the given conditional variable is signaled by another thread.
+This function, in one sentence, causes the waiting thread to block until some working thread signals on that conditional variable for the waiting thread to wake up and unblock. The mutex is there because it is often the case that the working thread and the waiting thread both access or modify some shared data. Whenever there is shared data between threads, you need to have a mutex over it to ensure the data doesn't get corrupted. So, the solution is that this function takes an associated mutex **that must be locked by the waiting thread before the call to `pthread_cond_wait()`**. This mutex is then immediately released by this function when called, so that the working thread can lock it and do work on the shared data. When the working thread is done, and signals to the blocking thread to wake up, the mutex is released by the working thread and, **before pthread_cond_wait() returns in the blocking thread, the mutex is re-acquired by the blocking thread**, so that the call to `pthread_cond_wait()` returns with the mutex locked. This is very important for dealing with canceling the waiting thread during a call to `pthread_cond_wait()` (you need to unlock the mutex before exiting the thread) and also when multiple waiting threads are waiting on the same working thread (you need to unlock the mutex after the call to `pthread_cond_wait()` in each of the blocking threads, otherwise the other waiting threads will never return from their calls to `pthread_cond_wait()` because they are waiting forever to reacquire the mutex).
 
-pthread_cond_signal
+```
+int pthread_cond_signal(pthread_cond_t *cond);
+```
+This function is called from the working thread and signals on the given conditional variable. Calling this function will cause **a single thread** that is waiting on the given conditional variable to wake up / unblock and continue its work. If there are multiple threads waiting on the given conditional variable, only one will be woken up.
 
-pthread_cond_broadcast
+```
+int pthread_cond_broadcast(pthread_cond_t *cond);
+```
+This function is called from the working thread and signals on the given conditional variable. Calling this function will cause **all threads** that are waiting on the given conditional variable to be woken up / unblocked and continue their work. Note that if the same mutex is supplied to all of the waiting threads in their calls to `pthread_cond_wait()`, the effect is that the waiting threads will wake up but then resume their work one by one, in an undetermined order (assuming that each waiting thread takes care of releasing that mutex when it is done modifying or accessing any shared data). If different mutexes are supplied to each waiting thread, then the effect is to wake up every waiting thread simultaneously.
 
 ```
 int pthread_cond_destroy(pthread_cond_t *cond);
 ```
-This function destroys the given conditional variable. Like mutexes, you need to make sure that you do not destroy a mutex while it is waiting (results in  undefined behavior). You need to make sure that there all threads that use the conditional variable are unblocked and doing uninterrupted work before destroying your conditional variable.
+This function destroys the given conditional variable. Like mutexes, you need to make sure that you do not destroy a mutex while it is waiting (results in undefined behavior). You need to make sure that there all threads that use the conditional variable are unblocked and doing uninterrupted work before destroying your conditional variable.
 
 # Use in Runtime
 
