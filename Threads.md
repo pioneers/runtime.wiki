@@ -120,14 +120,34 @@ This function destroys the given conditional variable. Like mutexes, you need to
 
 # Use in Runtime
 
+Threads are used in pretty much every part of Runtime, because it helps break up our tasks into simpler jobs. For a more in-depth look at how these threads are used, please read the corresponding wiki pages.
+
 ## `net_handler`
+
+Threads are used here to manage the incoming and outgoing data streams. There is a thread for handling each of the following:
+* Incoming and outgoing TCP data to Dawn
+* Incoming and outgoing TCP data to Shepherd
+* Incoming UDP data from Dawn
+* Outgoing UDP data to Dawn
+These threads are created upon connection with Dawn / Shepherd and canceled upon disconnection from Dawn/Shepherd.
 
 ## `dev_handler`
 
+Upon a device connecting to the Raspberry Pi, `dev_handler` spawns three threads:
+* `sender`: a thread that reads commands to the device from shared memory, converts them to a serialized lowcar protocol message, and sends them to the device via serial port
+* `receiver`: a thread that reads data coming back from the device, converts it into a format understood by Runtime, and writes the data to shared memory
+* `relayer`: a thread that oversees the connection on this device, and handles the cleanup of resources allocated / opened for this device's connection upon disconnection of the device or shutdown of Runtime.
+
 ## `executor`
+
+To implement the `Robot.run()` function, we decided to use Python `Thread` objects to do this. Each time the student calls `Robot.run()`, we create a new Python `Thread` object to run the student's functions in Python, without dealing with them in C.
 
 ## `net_handler_client`
 
+The `net_handler_client` uses a thread to "catch" all of the output that `net_handler` is producing, unpack it, and dump it to the terminal screen so that the user can see what `net_handler` is producing. `net_handler_client` does this while at the same time receiving CLI inputs from the user; this would be not be possible without a thread.
+
 ## `test.c`
+
+The testing utility uses a thread to "catch" all of the output the various clients are producing and printing to standard out and route it to both the terminal and an internal storage buffer for use in output comparisons. This thread runs in parallel with the tests, which you can imagine would be very hard to do without the thread.
 
 # Additional Resources
