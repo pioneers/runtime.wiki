@@ -45,33 +45,74 @@ The most commonly used thread functions are briefly listed here for reference; f
 ```
 int pthread_create(pthread_t *thread, const pthread_attr_t *attr, void *(*start_routine) (void *), void *arg);
 ```
-This function is used to create a thread. The first argument is a thread ID, so you basically declare a global variable of type `pthread_t` (ex. `pthread_t thread_id;`) and then you pass in the address of that variable as the first argument. You'll use this thread ID in a 
+This function is used to create a thread. The first argument is a thread ID, so you basically declare a global variable of type `pthread_t` (ex. `pthread_t thread_id;`) and then you pass in the address of that variable as the first argument. You'll use this thread ID as an argument to some of the other functions in this section that require you to specify a thread. No need to initialize that variable before passing it in; the function will fill that variable with a value. The second argument specifies properties that our new thread should have on startup; for all of our purposes, this value is `NULL`. The third argument is the name of the function that will be our thread's "main" routine. It has to be declare to pointer to void (`void *`) and take one argument that is also a pointer to void (`void *`). Lastly, the last argument is a pointer to the argument that is passed to `start_routine` when it's initialized.
 
-pthread_join
+```
+int pthread_join(pthread_t thread, void **value_ptr);
+```
+This function is called from one thread and blocks until the specified thread terminates and returns. The first argument specifies the thread to wait for / join with (it's a thread ID, which was set when the thread to be waited on / joined with was created with `pthread_create()`). The second argument is where any return value from the thread would be set so that the thread that is waiting or joining could access it. In Runtime, our threads never return anything that is not `NULL`, so this argument is always `NULL`.
 
-pthread_cancel
+```
+int pthread_cancel(pthread_t thread);
+```
+This function cancels the thread specified by the single argument to the function. It does NOT block. This means that calling this function does not wait for the specified thread to terminate before returning; if you want the logic in the calling function to block until the specified thread is canceled before continuing, you must cancel it first with `pthread_cancel()`, **and then call `pthread_join()` to wait for it to terminate**. Moreover, there are many caveats to when and how a thread will behave when it is canceled. A thread can disable being canceled if it is performing some important operations that cannot be interrupted, or if canceling during a certain section of code would cause a memory leak, etc. A thread can only cancel on so-called "slow" I/O system calls (system calls that can block indefinitely such as `read()`, `select()`, `recvfrom()`, etc.) that are collectively known as "_cancellation points_". You may see or comment or two littered through our thread code talking about cancellation points, because they are very important in ensuring that threads and other system resources are cleaned up properly on exit.
 
-pthread_setcancelstate
+```
+int pthread_setcancelstate(int state, int *oldstate);
+```
+This function is used by a thread to enable or disable its cancellation. As noted in the description for `pthread_cancel()`, it is sometimes crucial for a thread to be able to disable its cancellation (receiving a cancellation request in the middle of some important memory-intensive operation would most definitely break something). However, a thread should not be disabling its cancellation by default, since then another thread may block indefinitely waiting for a canceled thread to terminate. Generally, it is a good idea to enable cancellation of threads around I/O operations that may block indefinitely. The first argument is one of `PTHREAD_CANCEL_ENABLE` or `PTHREAD_CANCEL_DISABLE`, which enable or disable cancellation of the calling thread, respectively. If you need to see the old cancellation state for some reason, you could pass in a pointer to `int` for the second argument and compare the value to one of the mentioned constants to determine the old cancellation state, but for our purposes, the second argument is always `NULL`.
 
-pthread_exit
+```
+void pthread_exit(void *value_ptr);
+```
+This function causes a thread to terminate with return value `value_ptr`. It basically does the same thing as `return value_ptr;` in the thread. We don't use this in our code, since all of our threads have `return NULL` as their return value, but you may see this in some online tutorials, so I thought I should include it here.
 
 ## Mutexes
 
-pthread_mutex_init
+Mutexes are conceptually difficult to understand, but the functions that you need in order to use them are very straightforward. Here are the functions you'll need to know to understand the mutexes in our library.
 
-pthread_mutex_lock
+```
+int pthread_mutex_init(pthread_mutex_t *mutex, const pthread_mutexattr_t *attr);
+```
+This function initializes a mutex (which is of type `pthread_mutex_t`). This is kind of like the `thread_t` type from before, in that you create a variable (uninitialized) of type `pthread_mutex_t`, and then simply pass a pointer to that variable as the first argument to this function. The second argument is a specification of what attributes the mutex should have upon initialization, but for our intents and purposes, the second argument is just `NULL`.
 
-pthread_mutex_unlock
+```
+int pthread_mutex_lock(pthread_mutex_t *mutex);
+```
+This function locks the specified mutex. If the mutex is locked when this function is called, it will block until this thread can lock the mutex (i.e. when this function returns, the calling thread will be guaranteed to have acquired the mutex).
+
+```
+int pthread_mutex_unlock(pthread_mutex_t *mutex);
+```
+This function unlocks the specified mutex; it does not block.
+
+```
+int pthread_mutex_destroy(pthread_mutex_t *mutex);
+```
+This function destroys the specified mutex. Be careful, and make sure not to destroy a mutex while you have it locked! This will result in either all of the threads that are trying to lock the mutex blocking forever (bad), or inconsistent / undefined behavior (worse). When a thread exits, you must ensure that any mutexes that it could be using are unlocked! Exiting a thread with a locked mutex will also result in other threads blocking forever and/or inconsistent / undefined behavior.
 
 ## Conditional Variables
 
-pthread_cond_init
+Conditional variables are also conceptually difficult to understand, but again, the functions you need to know in order to use them are relatively straightforward. They are briefly presented below:
 
-pthread_cond_wait
+```
+int pthread_cond_init(pthread_cond_t *cond, const pthread_condattr_t *attr);
+```
+This function initializes a conditional variable (which is of type `pthread_cond_t`). This is kind of like the `thread_t` and `pthread_mutex_t` types from before, in that you create a variable (uninitialized) of type `pthread_cond_t`, and then simply pass a pointer to that variable as the first argument to this function. The second argument is a specification of what attributes the conditional variable should have upon initialization, but for our intents and purposes, the second argument is just `NULL`.
+
+```
+int pthread_cond_wait(pthread_cond_t *cond, pthread_mutex_t *mutex);
+```
+This function, in one sentence, blocks a thread on the given conditional variable with the given mutex until the given conditional variable is signaled by another thread.
 
 pthread_cond_signal
 
 pthread_cond_broadcast
+
+```
+int pthread_cond_destroy(pthread_cond_t *cond);
+```
+This function destroys the given conditional variable. Like mutexes, you need to make sure that you do not destroy a mutex while it is waiting (results in  undefined behavior). You need to make sure that there all threads that use the conditional variable are unblocked and doing uninterrupted work before destroying your conditional variable.
 
 # Use in Runtime
 
