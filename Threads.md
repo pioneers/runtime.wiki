@@ -37,7 +37,7 @@ What can happen is that when you start the threads, each thread will read the cu
 
 When we're writing these threads, we essentially enforce a rule that whenever we access `x`, we first need to "acquire the mutex" by locking it. Then we do our necessary reading and writing to `x`, modifying it. Lastly, we "release the mutex", or unlocking it. If a mutex is locked by another thread, other threads that are trying to acquire that lock will block when attempting to lock the mutex until the current user releases the mutex. 
 
-This ensures that each thread gains exclusive access to `x` (or any other shared data in a real-life situation), and that it always gets the latest data from `x` (hence the name **Mut**ual **Ex*clusion Lock**s**).
+This ensures that each thread gains exclusive access to `x` (or any other shared data in a real-life situation), and that it always gets the latest data from `x` (hence the name **Mut**ual **Ex**clusion Lock**s**).
 
 # Conditional Variables
 
