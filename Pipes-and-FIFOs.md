@@ -2,13 +2,13 @@
 
 Pipes are a communication pathway between two "ends": a "read end" and a "write end". These two ends could be in different processes or within the same process; the behavior is the same. When some number of bytes is written into the write end of the pipe, that information is made available on the read end of the pipe, in the exact order that it was written. So, for example, if on the write end of the pipe, you wrote the string "hello", you could read five bytes out of the read end of the same pipe and print it and it would give "hello". Both the read end and the write end are worked with through a file descriptor (there is a file descriptor pointing at the read end, and a file descriptor pointing at the write end). Once the data has been read out of the pipe from the read end, it is no longer in the pipe; i.e. if the program loses the information that was read out from the pipe, it is gone forever!
 
-# What are FIFO Pipes?
+# What are FIFO Pipes (FIFOs)?
 
 FIFO (short for "First-In-First-Out") pipes are similar to pipes but differ in significant ways. Like normal pipes, FIFOs have messages written into them that are then made available to read in the order that they were written. Also like normal pipes, FIFOs do not retain information after data has been written out; if a reader doesn't process some data that it read out on the pipe and drops it, it is gone forever. The similarities end there, however. Whereas a normal pipe can have only one reader and one writer, a FIFO pipe can have one or more writers and one or more readers (the readers must coordinate among themselves when and what they will read from the pipe though; due to the nature of FIFOs, once one reader pulls data out of the pipe, that data will not be available to the other readers from the pipe). Additionally, pipes are unnamed; the only way to get two processes to be connected via a pipe is to have one process create a pipe and then fork itself. FIFOs are named; they exist in the file system at a location that can be made known by multiple processes; these processes then need only open the FIFO like a normal file to gain access to the pipe.  
 
 # Other Properties of Pipes and FIFOs
 
-Generally, pipes are not two-way streets, i.e. you cannot create one pipe and expect to write into the read end and read what you wrote out of the write end; they just aren't built that way. Some recent versions of Linux have added two-way pipes, but this is still a relatively new development and not standardized.
+Generally, pipes are not two-way streets, i.e. you cannot create one pipe and expect to write into the read end and read what you wrote out of the write end; they just aren't built that way. Some recent versions of Linux have added two-way pipes, but this is still a relatively new development and not standardized. If you really need two-way communication, see [sockets](github.com/pioneers/c-runtime/wiki/Sockets).
 
 It is an error to try to write to a pipe with no read end. The `write()` call will generate the signal `SIGPIPE`, which, if not caught, will cause the program to terminate.
 
