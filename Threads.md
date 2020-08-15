@@ -165,3 +165,7 @@ The `net_handler_client` uses a thread to "catch" all of the output that `net_ha
 The testing utility uses a thread to "catch" all of the output the various clients are producing and printing to standard out and route it to both the terminal and an internal storage buffer for use in output comparisons. This thread runs in parallel with the tests, which you can imagine would be very hard to do without the thread.
 
 # Additional Resources
+
+*[Great in-depth overview of pthreads](https://computing.llnl.gov/tutorials/pthreads/)
+*[Slightly less in-depth but very good introductory pthread tutorial)[https://www.cs.cmu.edu/afs/cs/academic/class/15492-f07/www/pthreads.html)
+*[Thread termination and cancellation](https://www.informit.com/articles/article.aspx?p=2085690&seqNum=5)
