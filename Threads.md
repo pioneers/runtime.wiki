@@ -167,5 +167,5 @@ The testing utility uses a thread to "catch" all of the output the various clien
 # Additional Resources
 
 *[Great in-depth overview of pthreads](https://computing.llnl.gov/tutorials/pthreads/)
-*[Slightly less in-depth but very good introductory pthread tutorial)[https://www.cs.cmu.edu/afs/cs/academic/class/15492-f07/www/pthreads.html)
+*[Slightly less in-depth but very good introductory pthread tutorial](https://www.cs.cmu.edu/afs/cs/academic/class/15492-f07/www/pthreads.html)
 *[Thread termination and cancellation](https://www.informit.com/articles/article.aspx?p=2085690&seqNum=5)
