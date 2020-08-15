@@ -29,11 +29,25 @@ Threads are generally useful when reasoning about a very complex process and bre
 
 # Mutexes
 
-Mutexes, short for "Mutual Exclusion Locks", are objects that are used to ensure that pieces of shared data are only accessed by one thread at a time. 
+Mutexes, short for "Mutual Exclusion Locks", are objects that are used to ensure that pieces of shared data are only accessed by one thread at a time.
+
+Imagine a situation where there are two threads and a global variable `x` that is initialized to 0. Both threads do the same thing: loop 100 times a second, and each time they go through the loop, they each increment `x` by one. Logically, if both threads run at the same time for exactly 1 second (each thread runs 100 loops), you'd expect `x = 200`, right? However, this is not guaranteed without mutexes!
+
+What can happen is that when you start the threads, each thread will read the current value of `x` (which is currently 0), increment it (both threads have `x = 1`), and then both threads write `1` to `x`. So after this series of events, both threads have looped once, but `x = 1`, not the `x = 2` that expect! What we need is some way to ensure that each thread accesses `x` independently. To solve this, we need mutexes.
+
+When we're writing these threads, we essentially enforce a rule that whenever we access `x`, we first need to "acquire the mutex" by locking it. Then we do our necessary reading and writing to `x`, modifying it. Lastly, we "release the mutex", or unlocking it. If a mutex is locked by another thread, other threads that are trying to acquire that lock will block when attempting to lock the mutex until the current user releases the mutex. 
+
+This ensures that each thread gains exclusive access to `x` (or any other shared data in a real-life situation), and that it always gets the latest data from `x` (hence the name **Mut**ual **Ex*clusion Lock**s**).
 
 # Conditional Variables
 
 Conditional variables are objects that are used to "put a thread to sleep" while another thread finishes doing work. They are really useful for blocking thread execution when they're not needed until some computation has been done.
+
+Imagine a situation where you have four threads: one thread that waits for an event and three threads that process that event in different ways. This event is recurring, but doesn't happen that often (say, perhaps, approximately once per second). You'd need loops in each of the three worker threads to go back to waiting for the event to happen after processing an event, but you don't want those while loops to be looping as fast as possible, polling to see if the triggering event has occurred. The solution? Use a conditional variable!
+
+All the threads know about a global conditional variable. The three worker threads _wait_ on the conditional variable. The thread that is waiting for the triggering event also waits (it might be waiting for a signal to be sent, or for a child process to terminate, or for a computation to finish, etc.). When the triggering event occurs, the waiting thread _signals_ (or _broadcasts_) on the conditional variable, which causes the three worker threads that were waiting for that conditional variable to wake up and process the event. Once each thread is done processing the event, the threads return to waiting on the conditional variable again.
+
+Notice the advantage of using conditional variables. There is no extra looping required, and we can still respond immediately to events as they occur.
 
 # Functions Used When Working With Threads
 
