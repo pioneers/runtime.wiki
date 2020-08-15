@@ -49,10 +49,10 @@ Unnamed semaphores use an entirely separate (but essentially equivalent) set of 
 
 | Unnamed Semaphore | Named Semaphore Equivalent |
 |-------------------|----------------------------|
-| sem_init          | sem_open                   |
-| sem_wait          | sem_wait                   |
-| sem_post          | sem_post                   |
-| sem_destroy       | sem_close + sem_unlink     |
+| `sem_init`        | `sem_open`                 |
+| `sem_wait`        | `sem_wait`                 |
+| `sem_post`        | sem_post                   |
+| `sem_destroy`     | `sem_close` + `sem_unlink` |
 
 Named semaphores were chosen over unnamed semaphores in Runtime because sharing unnamed semaphores among unrelated processes is cumbersome, and we were confident enough in our code that it would be able to ensure proper cleanup of semaphores on exit.
 
