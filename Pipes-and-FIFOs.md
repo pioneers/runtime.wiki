@@ -8,7 +8,7 @@ FIFO (short for "First-In-First-Out") pipes are similar to pipes but differ in s
 
 # Other Properties of Pipes and FIFOs
 
-Generally, pipes are not two-way streets, i.e. you cannot create one pipe and expect to write into the read end and read what you wrote out of the write end; they just aren't built that way. Some recent versions of Linux have added two-way pipes, but this is still a relatively new development and not standardized. If you really need two-way communication, see [sockets](github.com/pioneers/c-runtime/wiki/Sockets).
+Generally, pipes are not two-way streets, i.e. you cannot create one pipe and expect to write into the read end and read what you wrote out of the write end; they just aren't built that way. Some recent versions of Linux have added two-way pipes, but this is still a relatively new development and not standardized. If you really need two-way communication, see [sockets](https://github.com/pioneers/c-runtime/wiki/Sockets).
 
 It is an error to try to write to a pipe with no read end. The `write()` call will generate the signal `SIGPIPE`, which, if not caught, will cause the program to terminate.
 
