@@ -13,13 +13,25 @@ Here is a description for some of the settings. Check the links in [Additional R
 
 `Description=`The description for the process being managed.
 
-`BindsTo=`A list of unit files for other processes that this process should be bound to. For example, if it's set to "a.service b.service c.service", then when one of the processes managed by a/b/c.service starts/restarts/stops, then the process managed by this unit file will also start/restart/stop. This setting is one-directional, so if the process managed by this unit file starts/restarts/stops, then it won't affect the processes managed by `a/b/c.service`
+`BindsTo=`A list of unit files for other processes that this process should be bound to. For example, if it's set to "a.service b.service c.service", then when one of the processes managed by a/b/c.service starts/restarts/stops, then the process managed by this unit file will also start/restart/stop. This setting is one-directional, so if the process managed by this unit file starts/restarts/stops, then it won't affect the processes managed by a/b/c.service
+
+`After=`A list of unit files that must be running before this process starts (i.e. this process must run after the processes in the listed unit files run). When combined with "Type=oneshot" in the "Service" section, this process can only start after the processes in the unit files complete.
+
+`OnFailure=`A list of unit files that run when this process fails. Failure is defined as an unclean exit code (non-zero exit code) or an unclean signal (any signal that isn't SIGHUP, SIGINT, SIGTERM, or SIGPIPE).
 
 [Service]
 
+`Type=`The type of the service. This is set to type "oneshot" in order to change the behavior of "After" in the "Unit" section to only allow this process to start after all processes in the listed unit files finish.
+
+`User=`The user running the process. This matters for file permissions (e.g. only a specific user has permissions to read/write to a file).
+
+`WorkingDirectory=`The directory in which the process is run from. This matters for relative file paths used in some processes.
+
 `ExecStart=`Command for starting the process. Only use absolute paths, no relative paths. For executables (which includes the output of compiling c programs), the command is just the absolute path to the executable. If you have something like a python script that isn't executable, the command would be something like "/path/to/python /location/of/python/script.py"
 
-`Restart=`Condition for restarting the process. "on-failure" means any non-zero exit status or unclean signal.
+`Restart=`Condition for restarting the process. Setting the option to "on-failure" means restarting on an unclean exit code (non-zero exit code) or an unclean signal (any signal that isn't SIGHUP, SIGINT, SIGTERM, or SIGPIPE).
+
+`KillSignal=`The signal sent by systemd in order to forcibly terminate processes.
 
 [Install]
 
