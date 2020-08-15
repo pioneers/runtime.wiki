@@ -16,7 +16,7 @@ Lastly, if you're reading this because you're working towards understanding the 
 
 # Functions Used When Working With Shared Memory
 
-Once you have an understanding of what shared memory is and how it works, the interface for working with them is a manageable size (4 functions). Below is a brief overview of what each of these functions does; more information can be found on their `man` pages.
+Once you have an understanding of what shared memory is and how it works, the interface for working with them is a manageable size (5 functions). Below is a brief overview of what each of these functions does; more information can be found on their `man` pages.
 
 ```
 int shm_open(const char *name, int oflag, mode_t mode);
@@ -32,6 +32,7 @@ This function maps the memory located at a given file descriptor into the virtua
 * `prot`: this indicates what the process shall be able to do to the mapped data. In Runtime, since each process needs to be able to read and write to the shared memory blocks, this is equal to `PROT_READ | PROT_WRITE`, indicating that the process can read and write to the shared memory block.
 * `flags`: this indicates what kind of file is being mapped (you can map other things aside from shared memory, such as normal files and semaphores). In Runtime, since we're only using this function on shared memory, this argument is always `MAP_SHARED`.
 * `offset`: this indicates how many bytes past the beginning of the page in memory the memory-mapped block shall start. For all intents in purposes, this argument will be 0; you only need to specify a non-zero value for this on very niche applications or extremely small systems where every byte of memory used matters.
+
 The return value of this function is the address of the beginning of the shared memory block in each process's memory; in other words, once the memory allocated by the operating system has been mapped onto the process' own address space, writing to the addresses between the return value and the return value + the specified `len` argument will cause those modifications to be propagated to the memory block allocated by the operating system, and thus to any other processes that have also opened this shared memory block.
 
 ```
