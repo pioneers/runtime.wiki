@@ -2,7 +2,7 @@
 
 On UNIX systems, every program that is running is its own **process**. A process on a computer can be thought of as the program that is running and everything that it needs in order to sustain itself. To be technical, every process has its own process space that no other process can touch, which contains memory (divided into four sections: static, heap, stack, and code), environment variables, and system code (to tell the kernel to do things; the kernel is a small set of processes on your computer that manages all of the other processes on your computer).
 
-Every process must be started by some other process, except the special `**init**` process that is the first process started up when you boot up your computer. Another way of saying that is that every process on your system has a **_parent_** (except `**init**`). 
+Every process must be started by some other process, except the special **`init`** process that is the first process started up when you boot up your computer. Another way of saying that is that every process on your system has a **_parent_** (except **`init`**). 
 
 For example, when you open the "terminal" application on your computer, that terminal is a process. When you type a command, such as `ls`, `cd`, etc., what happens is that the terminal (or, to be more precise, the shell running in your terminal) _forks_ a new process and becomes its new parent, and then tells this new process (often called the _child_) to execute the command that you typed. That process runs and prints some stuff to the screen, and then it terminates.
 
