@@ -13,6 +13,7 @@ The same thing happens when you execute and executable from the terminal; the sh
 How does a process spawn a new process? Generally, this happens in two steps:
 1. The existing process calls the `fork()` function, which does exactly what it sounds like it does: it splits a process into two processes. Both are running the same code and control is at the same location; the point is that where there was one process, there are now two (almost) identical processes. More on the details in the "Functions Used When Working With Processes" section. This step is called the "fork" step.
 2. In the child process that results after the call to `fork()`, there is a call to one of the six `exec()` functions. These functions all essentially do the same thing (and differ only in the method that they accomplish it), which is to replace the program running in the child process (recall that currently the child and the parent are both running the same program still) with a new program specified as an argument to the `exec()` function. When this new program begins, it starts running at the beginning of its `main()` function, just like it was called from a terminal. This step is called the "exec" step.
+
 So, in short, the way a new process running another program is created from an existing process is that a new process is `fork`-ed from the existing process and then the child is `exec`-ed.
 
 When a process is spawned, here are two sets of parameters that the parent process can use to control the child process:
