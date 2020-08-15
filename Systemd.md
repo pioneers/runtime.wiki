@@ -42,7 +42,23 @@ Here is a description for some of the settings. Check the links in [Additional R
 
 Here is a list of useful commands you can use when working with systemd.
 
-TODO
+Start a process manually once
+> sudo systemctl start filename.service
+
+Stop a process
+> sudo systemctl stop filename.service
+
+Enable a process (allows the process to start on bootup)
+> sudo systemctl enable filename.service
+
+Disable a process (prevent the process from starting on bootup)
+> sudo systemctl disable filename.service
+
+View the logs/status of a process
+> sudo systemctl status filename.service
+
+View the logs of multiple processes together (can append arbitrarily many "-u filename")
+> journalctl -u filename1 -u filename2
 
 
 ## Additional Resources
