@@ -40,6 +40,26 @@ The same special IP addresses described in the "TCP" section apply to UDP socket
 
 ## Unix Domain Sockets
 
+The most important thing to know about Unix domain sockets is that they **cannot be used between processes on different machines**. They are kind of like a cross between a [pipe](https://github.com/pioneers/runtime/wiki/Pipes-and-FIFOs) and a socket.
+
+Here are some ways that it is like a socket:
+* Two-way communication
+* Supports `SOCK_DGRAM` and `SOCK_STREAM` (datagram-based transmission and stream-based transmission, **both of which are reliable**)
+* Used and coded like a socket
+
+Here are some ways that it is like a pipe:
+* Only allowed between processes on the same machine
+* (Usually) has a name in the file system (this is like a FIFO and not like a pure pipe)
+* Does not use any underlying protocol (IP, TCP, UDP) to process, wrap, pack, or unpack the send messages; they are simply sent as essentially raw bytes from one endpoint to another
+
+When creating a Unix domain socket endpoint, a socket is first created as either a stream-based (`SOCK_STREAM`) or datagram-based (`SOCK_DGRAM`) socket. Then, depending on which type of socket was specified, a connection sequence is initiated from a client to the server (for stream-based), or the new socket is immediately used to send and receive datagrams (for datagram-based). Notice the similarities between using TCP and UDP sockets, respectively. The "address" of a Unix domain socket is not an IP address like `127.0.0.1`; rather, it is a pathname, such as `/foo.sock`. This file will be created in the filesystem when the socket is created and bound to that "address".
+
+For Unix domain sockets, it is not necessary for clients to bind to an existing "address" (file name) on the file system that belongs to the server. Thought this is usually done to establish a connection between a client and server with Unix domain sockets, there is some special behavior that occurs when the client does not bind the socket after creating it to communicate with a server. We use this behavior in Runtime, so it would be helpful to cover it here.
+
+# Additional Comments On All Sockets
+
+EOF condition
+
 # Functions Used When Working With Sockets
 
 The socket API is complex and has a lot of subtleties. 
