@@ -1,12 +1,19 @@
 # Common Problems on the Raspis
 
-If Runtime doesn't start up or exit properly, check to make sure there are no residual objects from the previous run of Runtime.
+If Runtime doesn't start up or exit properly, check to make sure there are no residual objects from the previous run of Runtime. After cleaning up any residual objects from the previous run of Runtime, start up Runtime by either starting up all the services again:
+```
+service shm_start start
+service net_handler start
+service dev_handler start
+service executor start
+```
+or by using the `run.sh` shell script with `./run.sh` in the terminal from the top-level Runtime directory.
 
 ## Process Cleanup
 
 Check for residual processes or services:
 
-    ps -fH -u pi
+    ps -efH -u pi
 
 lists all processes owned by the `pi` user on the Raspberry Pi. If you see anything Runtime-related, for example:
 ```
