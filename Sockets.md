@@ -66,7 +66,7 @@ If a Unix domain socket is created and then bound without a specific file path n
 
 For TCP and Unix Domain stream-based sockets, when one end of a connection is closed, any attempt to read data from the side that is not closed will return an EOF (end-of-file) character (assuming that the side that is still open has processed all prior incoming data from the side that just closed). This lets the receiver know that the other end has closed, and should therefore start cleanup or termination operations.
 
-However, since UDP and Unix Domain datagram-based sockets are connectionless, closing all writers to a particular UDP address will not "close the connection", since there is no concept of a connection. So, a socket using a datagram-based protocol will never receive an EOF on the socket; it is up to the programmer to know when to use the UDP socket and when to determine when a socket is not necessary any more.
+However, since UDP and Unix Domain datagram-based sockets are connectionless, closing all writers to a particular UDP address will not "close the connection", since there is no notion of a connection. So, a socket using a datagram-based protocol will never receive an EOF on the socket; it is up to the programmer to know when to use the UDP socket and when to determine when a socket is not necessary any more.
 
 One last thing to note: on stream-based sockets, an EOF is given by a call to `read` that returns 0. Recall that `read` returns the number of bytes read from the given file descriptor, and under normal circumstances, a `read` will block if there is nothing to read from the file descriptor. So, `read` returning with a value of 0 indicates that something abnormal happened to the connection. The confusing thing is that for datagram-based sockets, since EOF does not make sense, it is actually possible for `read` to return under normal conditions with a value of 0; that just means that the socket received a datagram, and that datagram contained no information (zero bytes). 
 
@@ -126,15 +126,15 @@ This function binds a given socket descriptor (returned by a previous call to `s
 
 A call to `bind()` will fail if the address and port (for TCP/UDP sockets) or socket path name (for Unix sockets) specified in as the second argument is already in use by another process. Sometimes, if the process that was using that address and port previously exits prematurely or doesn't properly terminate, that socket and address will remain open and on the system for some predetermined "timeout time" (usually between 30 seconds and 2 minutes) before it is reclaimed by the operating system. If a `bind()` to that port and address occurs during this time, it will still fail, even though there is no process using it. The solution in this case is to wait for the timeout to expire before running your program again.
 
-### Additional Remarks for TCP Connections:
+### Additional Remarks for TCP:
 
 In normal circumstances, only the server end of a connection calls `bind()` in order to bind the socket created to _listen_ to incoming requests; this socket is the one that is bound to a well-known address and port and therefore "visible" to the outside world. Incoming connections from clients will arrive at this socket. The client end of a connection does not call `bind()` on its socket; the client merely creates the socket and then makes a connection request to the (now visible) server socket using the `connect()` function (the next function covered). If the connection is _accepted_ by the server, a full and stable TCP connection now exists between the client and the server (without any need for the client to also bind its socket).
 
-### Additional Remarks for UDP Connections:
+### Additional Remarks for UDP:
 
 Since UDP is a connectionless protocol, the concept of a "server" and "client" are not as well-defined for UDP communication. UDP communication can only happen if the initial sender knows the location of the initial intended receiver, which means that the initial intended receiver must have bound their socket to some well-known address to make it "visible" to the outside world. Suppose you have two machines, machine A and machine B, that wish to communicate via UDP. It is known that machine A will reach out to machine B to initialize the connection (i.e. the first message sent between the two machines is going to be from A to B). Therefore, machine B must make a socket and bind it to some well-known address to that machine A knows where to send that first message to. In UDP, the functions for receiving messages also return the address of the machine that sent the message (see the function `recvfrom()`). Therefore, when machine B receives a message on its socket, it will now have machine A's address and can therefore specify machine A's address when sending a reply to machine A. So, there is no need for the "client" in a UDP connection to also bind its socket (although it is more common to do so with UDP connections than with TCP connections).
 
-### Additional Remarks for Unix Domain Socket Connections:
+### Additional Remarks for Unix Domain Sockets:
 
 To create a normal Unix domain socket and bind it to a pathname, specify a pathname when filling out the `struct sockaddr_un`. To create an abstract Unix domain socket (which does not have a pathname), simply create the `struct sockaddr_un`, specify the socket address family as `AF_UNIX`, and do not enter the pathname.
 
