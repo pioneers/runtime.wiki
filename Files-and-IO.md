@@ -195,9 +195,75 @@ Finally, there's shared memory. This is a mechanism to ask the operating system 
 
 However, if the file descriptor is referring to a socket, pipe, or serial port, the meaning of `EOF` is not as clear. Consider the socket, for example. A connection between two machines over the internet could last for an arbitrary amount of time, and neither side knows where the "end of the file" is. So, a `read()` operation performed on a socket, pipe, FIFO, or serial port will actually block until something becomes available to read on the given I/O object. Once that data becomes available, then `read()` will return with that newly available data. For those types of I/O that have some notion of a "connection", i.e. the process that is receiving data has some way of determining whether the process that is sending data still exists, a `read()` on the receiving end can return with an `EOF`, which represents the fact that the sending end has closed the connection and no more data will be read from the process. This explanation was intentionally "hand-wavy", since the precise meaning of `EOF` is slightly different for each of these I/O objects and is described in more detail in their corresponding wiki pages.
 
-# Event-Triggered Actions (`select()`)
+# Event-Triggered Actions: `select()`
 
+Imagine a scenario where you have a program that is loops and is just supposed to process data that becomes available on more than one file descriptor. For example, if you have 3 network connections from a single process, and you want to process incoming data from any of the 3 network connections. Each network connection is one file descriptor that you have to monitor, and a call to `read()` on any of the three file descriptors will block until data is available from that descriptor. We don't know anything about which order the network connections will send data to us. We might imagine trying to write some code like:
+```
+while (1) {
+    // read from first file descriptor
+    // process the data
+    // read from second file descriptor
+    // process the data
+    // read from third file descriptor
+    // process the data
+}
+```
+But this won't work! What if we are blocking on waiting for data on the first file descriptor and it takes a really long time, and while we are blocked, urgent messages arrive on the second and third file descriptors? Those urgent messages won't get processed until the first connection decides to send a message, at which point we process the message and then go to the second file descriptor and find the urgent messages. This is not what we want.
 
+One potential solution is to open all three file descriptors in _nonblocking mode_ by specifying the flag `O_NONBLOCK` in the `oflag` argument to `open()` when we opened these descriptors. That will cause calls to `read()` to return immediately (i.e. they won't block), and the above while loop will work as intended. However, this solution is a waste of CPU, because the while loop will run as fast as the computer can go, without regard as to whether there is actually data available on those descriptors. Assuming that the connections send data at a relatively slow rate (maybe a few times per second), the while loop could spin millions of times, not processing any data, between messages.
+
+What we need is to somehow specify to the operating system to block until data becomes available on _one or more of the three file descriptors_; we want our actions to be event-driven, meaning that we only act when an event (data arriving on a descriptor) occurs. This is where the `select()` function comes in. The `select()` function has the following definition:
+```
+int select(int nfds, fd_set *readset, fd_set *writeset, fd_set *exceptset, struct timeval *timeout);
+```
+This function allows us to specify to the operating system a set of file descriptors (the "read set") to wait on for data to become available for reading; a set of file descriptors (the "write set") to wait on for space on a descriptor to become available for writing; a set of file descriptors (the "exception set") to wait on for errors/exceptions to occur; and a time to wait for any of these events to occur before timing out. The function returns when any of the above conditions are true (if data becomes available for reading on one or more of the file descriptors in the read set, if space becomes available for writing on one or more of the file descriptors in the write set, if an error occurred on one or more of the file descriptors in the exception set, or if the timeout time has passed since the function was called).
+
+For our purposes (and in the scenario described prior to the function definition being given), we only make use of the read set. The write set and the exception set are both set to `NULL` in calls to `select()`. If we don't want the function to time out, the `timeout` argument is also set to `NULL`.
+
+In order to tell `select()` which file descriptors to check and to test if a certain file descriptor triggered `select()` to return, we first create a variable of type `fd_set`. We then use the following three macros to manipulate this variable:
+```
+int  FD_ISSET(int fd, fd_set *set);
+void FD_SET(int fd, fd_set *set);
+void FD_ZERO(fd_set *set);
+```
+The `FD_ISSET()` macro takes two arguments: the first argument is the file descriptor to test, and the second argument is the file descriptor set to examine. This macro is called after `select()` returns to test if the specified file descriptor triggered `select()` to return. If the macro returns nonzero (true), then we know that the specified descriptor triggered `select()` to return and we need to handle that file descriptor. In the case where we are examining the read set, if a file descriptor tested against the provided read set after `select()` returns true, this indicates the tested file descriptor has something available on it to read, and we can read the new data from that file descriptor and process it.
+
+The `FD_SET()` macro takes two arguments: the first argument is the file descriptor to set, and the second argument is the file descriptor set that we want to set the specified file descriptor in. This macro is called before `select()` is called in order to tell `select()` to wait for something to happen on the specified file descriptor. For example, in order to specify to `select()` to return if data becomes available on standard in, we would write `FD_SET(STDIN_FILENO, &readset);`, assuming that the variable `readset` is of type `fd_set` and that it is subsequently provided as the second argument to `select()`.
+
+The `FD_ZERO()` macro takes one argument: a file descriptor set to clear, and is usually called before all calls to `FD_SET()` and after all processing has been done on the previous iteration of a loop. This macro clears the specified file descriptor set to ready it for preparation for the next call to `select()`. 
+
+Finally, we discuss the first argument to `select()`: `nfds`. This argument specifies the maximum number of file descriptors that `select()` may potentially need to look at to query all of the file descriptors that have been set across all three provided file descriptor sets. For example, if in the read set you specify file descriptors 0 and 1; in the write set you specify file descriptors 7 and 10, and in the exception set you specify file descriptor 4, the value of `nfds` would be 11, since `select()` needs to potentially look at 11 descriptors (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10) in its processing. Another way to remember this argument is to find the largest integer value across all of the file descriptors that you'll set, and then add 1 to it. In the example above, we see that the maximum of 0, 1, 7, 10, and 4 is 10, so the value of `nfds` is going to be 11.
+
+Example "pseudocode" of the original scenario, programmed using `select()`:
+```
+int fd1 = open(...);
+int fd2 = open(...);
+int fd3 = open(...);
+fd_set readset;
+int nfds = (fd1 > fd2 && fd1 > fd3) ? fd1 : ((fd2 > fd1 && fd2 > fd3) ? fd2 : fd3);
+while (1) {
+    FD_ZERO(&readset);
+    FD_SET(fd1, &readset);
+    FD_SET(fd2, &readset);
+    FD_SET(fd3, &readset);
+    
+    // blocks until something becomes available to read on fd1, fd2, or fd3
+    select(nfds, &readset, NULL, NULL, NULL);
+
+    // if something available on fd1, handle it
+    if (FD_ISSET(fd1, &readset)) {
+        handle_fd1();
+    }
+    // if something available on fd2, handle it
+    if (FD_ISSET(fd2, &readset)) {
+         handle_fd2();
+    }
+    // if something available on fd3, handle it
+    if (FD_ISSET(fd3, &readset)) {
+         handle_fd3();
+    }
+}
+```
 
 # Use in Runtime
 
