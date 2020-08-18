@@ -10,7 +10,7 @@ However, we will provide a chart here illustrating some of the key differences b
 | FIFO                      | No            | No                                            | No                                |
 | Serial                    | Yes           | No                                            | No                                |
 | Shared Memory             | Yes           | No                                            | Yes                               |
-| Signals                   | No            | Yes                                            | N/A                               |
+| Signals                   | No            | Yes                                           | N/A                               |
 | Sockets (TCP)             | Yes           | No                                            | No                                |
 | Sockets (UDP)             | Yes           | No                                            | Yes                               |
 | Sockets (Unix; Streams)   | Yes           | No                                            | No                                |
