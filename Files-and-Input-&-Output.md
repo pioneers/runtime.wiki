@@ -18,22 +18,70 @@ Next, we dive into the differences between these two representations: file point
 
 # Input/Output Bufferring
 
-In one sentence, the major difference between file pointers and file descriptors is that input/output done with file pointers is _buffered_, while input/output done with file descriptors is _unbuffered_.
+In one sentence, the major difference between file pointers and file descriptors is that input/output done with file pointers is _buffered_, while input/output done with file descriptors is _unbuffered_. The best way to illustrate the difference is with an example:
 
-What this means is that 
+Suppose you have a file that has 1000 bytes in it, and you want to process these bytes and change any bytes that are 0 (`0b 0000 0000` in binary) to 255 (`0b 1111 1111` in binary). You must open the file, read from the file one byte at a time, changing any 0s to 255s, and then close the file when you get to the end. The problem is this: the file is stored on disk storage on your computer (because that's where most files reside on computers), and disk storage is an EXTREMELY SLOW operation by computer standards. (For a comparison, usually a read from disk will take on the order of a millisecond, i.e. 1/1000th of a second. However, modern machines hit about 1-4 GHz on their CPUs. An addition of two integers in the registers takes a few cycles to complete, or on the order of a nanosecond, i.e. 1/1000000000th of a second. The read from disk is literally a million times slower than the addition!) In other words, if you read your file from disk one byte at a time, it's possible that it will take about a second to run your processing program. That's crazy! You don't want a program that will take one entire second to process 1000 bytes of data (~1 kB). 
+
+The scenario described above is classic _unbuffered_ input/output. The program asks for a byte, so the operating system goes to disk, fetches the next byte, and hands it to the program. But, as discussed before, this is not efficient at all.
+
+Suppose you have the same file and same processing you need to do on the file. Instead of going to disk 1000 times, asking for a byte each time, let's instead ask the operating system for the entire 1000 bytes in one read and load it into local memory (if you've taken 61C, load it from disk into L1 or L2 cache) where access times are now sub-microseconds (less than 1 millionth of a second). Then, from there, read the data in one byte at a time until the program is done. This program will do the single read from disk in about a millisecond, and then execute several sub-microsecond reads from local memory, and then 1000 nanosecond-scale comparisons and replacement operations, all adding up to a running time of 1 - 2 milliseconds. Compare this to the first version, which took about a second to run. Huge difference!
+
+The scenario described above is classic _buffered_ input/output. You can imagine that the intermediate location that the data is copied into is a "buffer" where data is sort of put into a staging area between where it normally rests and where it will be operated on. This staging area is much more easily accessible than the disk, and so by minimizing the number of times the program needs to go to disk to fetch new data and reading huge chunks of data from disk when we do go, we speed up the program by orders or magnitude.
+
+But are there any downsides to buffered input? Yes! Suppose you have a file that is 1000 bytes and that you have both a file descriptor (unbuffered input) and a file pointer (buffered input) open on the same file. (This is rarely necessary, however this example is to illustrate the point that you must be careful when using buffered input and make sure to always take the buffer into account when writing this kind of code.) Now suppose that you ask to read 10 bytes using the file pointer. It's possible that the standard library function went to your file and read all 1000 bytes of the file. After processing the first 10 bytes, you now have 990 bytes in your input buffer, and the memory "location" of the file descriptor is at the end of the file. If you now try to read from the file descriptor, that file descriptor will come back and give you an end of file (since the standard library function called the unbuffered `read` to get the 1000 bytes, which moved the file descriptor to the end of the file), even though you've only processed 10 bytes! The reason is that the rest of the file is in the 990 bytes of the input buffer, which the program has no access to except through the file pointer.
 
 # The Special File Descriptors
 
-0, 1, 2
+The first three file descriptors `0`, `1`, and `2` are very special. Whenever you run a program, these three are automatically opened:
+* `0`: `stdin`, i.e. standard in, is the file descriptor pointing at the default input location of the program—typically this is your keyboard attached to your terminal screen
+* `1`: `stdout`, i.e. standard out, is the file descriptor pointing at the default output location of the program—typically this is your terminal screen. `printf()`, `puts()`, and `putc()` all direct output here.
+* `2`: `stderr`, i.e. standard error, is the file descriptor pointing at the default output location of errors reported by the program—typically this is your terminal screen. `perror()` directs output here.
 
 # Functions Used When Working With Files
+
+Next, we take a closer look at the functions used when working with files.
 
 ## Basic Functions
 
 ### The `open()` and `fopen()` Functions
 
+The `open` and `fopen` functions have the following definition:
+```
+int open(const char *path, int oflag, ... );
+FILE *fopen(const char *path, const char *mode);
+```
+These two functions open a file with certain options and permissions; `open()` returns a file descriptor to the newly opened file, and `fopen()` returns a file pointer to the newly opened file.
+
+For both functions, the first argument is a path to the file to be opened.
+
+The second argument of the `open()` function is a bitwise OR of the following flags (there are more, but we only list the most common flags here):
+* `O_RDONLY`: open the file for read only
+* `O_WRONLY`: open the file for write only
+* `O_RDWR`: open the file for reading and writing
+* `O_APPEND`: open the file for reading and writing, and prior to each write, set the location of the write to be the end of file location
+* `O_CREAT`: open the file and create it if it doesn't exist
+
+The optional argument is to specify the permissions of the new file _if the `O_CREAT` flag is set_, otherwise it is not provided. The permissions are specified numerically (e.g. `0660` to specify read and write permissions to user and group, but no permissions to other) or as bitwise OR of the various permissions constants.
+
+The second argument of the `fopen()` function is one of the following strings:
+* `"r"`: open the file for read only
+* `"w"`: open the file for write only; truncate the file to zero length before starting to write or create the file if it doesn't exist
+* `"a"`: open the file for appending; prior to each write, set the location of the write to the end of file location
+* `"r+"`: open the file for read and write
+* `"w+"`: open the file for reading and writing; truncate the file to zero length before starting to write or create the file if it doesn't exist
 
 ### The `read()` and `fread()` Functions
+
+The `read` and `fread` functions have the following definition:
+```
+ssize_t read(int fildes, void *buf, size_t nbyte);
+size_t fread(void *restrict ptr, size_t size, size_t nitems, FILE *restrict stream);
+```
+These two functions both read a specified number of bytes from the given file descriptor / file pointer. Both functions block if there is no more input to be read from the file but the end of file has not been reached.
+
+For `read()`, the first argument is the file descriptor to read from. The second argument is a pointer to a memory location into which the read data will be copied. The third argument is the number of bytes to read from the file descriptor. Because of how unbuffered reads work, a successful call to `read()` is actually any number of bytes read between 1 byte and the number of bytes you specified. In other words, there's no guarantee that you'll get the exact number of bytes you asked for; it could be less, but not more. 
+
+For `fread()`, the first argument is a pointer to a memory location into which the read data will be copied. The second argument is the size of each element of the incoming data. The third argument is how many elements to read from the file  (so the total number of bytes requested is `size * nitems`). The fourth argument is the file pointer to read from. This function may block if there is no data on the file pointer but end of file has not been encountered. As soon as enough data arrives, however, then `fread()` will always grab up to `size * nitems` bytes, unless less than that number of bytes arrived, in which case `fread()` will "give up" after a split second and just return what it was able to get back to the caller.
 
 ### The `write()` and `fwrite()` Functions
 
@@ -42,6 +90,8 @@ What this means is that
 ## Additional Standard Library Functions
 
 ### The `fgets()` Function
+
+### The `fflush()` Function
 
 ### The `lseek()` Function
 
