@@ -16,7 +16,7 @@ There are also functions that allow the program to essentially convert a file de
 
 Next, we dive into the differences between these two representations: file pointers vs. file descriptors.
 
-# Input/Output Bufferring
+# Input/Output (I/O) Buffering
 
 In one sentence, the major difference between file pointers and file descriptors is that input/output done with file pointers is _buffered_, while input/output done with file descriptors is _unbuffered_. The best way to illustrate the difference is with an example:
 
