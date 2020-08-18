@@ -2,6 +2,9 @@
 
 Runtime uses a **lot** of systems concepts, which is hopefully why you're here--to learn about systems! The following is a list of some various concepts that you'll be exposed to in Runtime, along with where they are used within Runtime. Keep in mind, this is _not_ a list of prerequisite knowledge you need to have in order to work on Runtime!
 
+* **Files and I/O**
+    * Files are the most fundamental way that programs interact with the computer and change the state of their environments. Most, if not all Unix systems objects can be treated as files.
+    * Runtime uses files and I/O extensively to communicate within itself and with Dawn and Shepherd
 * **Networking**
     * Used to connect Runtime to Dawn and Shepherd
     * **User Datagram Protocol (UDP)**
