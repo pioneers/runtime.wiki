@@ -25,7 +25,7 @@
 - [Travis](https://github.com/pioneers/runtime/wiki/Travis)
 
 ### Systems Concepts
-- [Structure and Management](https://github.com/pioneers/runtime/wiki/Structure-and-Management)
+- [UNIX Structure](https://github.com/pioneers/runtime/wiki/UNIX-Structure)
     - [Files and IO](https://github.com/pioneers/runtime/wiki/Files-and-IO)
     - [Processes](https://github.com/pioneers/runtime/wiki/Processes)
     - [Semaphores](https://github.com/pioneers/runtime/wiki/Semaphores)
