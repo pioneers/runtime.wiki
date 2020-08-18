@@ -6,11 +6,11 @@ However, we will provide a chart here illustrating some of the key differences b
 
 |                           | Bidirectional | Processes Must Have Parent-Child Relationship | Can Have Multiple Readers/Writers |
 |---------------------------|---------------|-----------------------------------------------|-----------------------------------|
-| Pipes                     | No            | No                                            | No                                |
+| Pipes                     | No            | Yes                                           | No                                |
 | FIFO                      | No            | No                                            | No                                |
 | Serial                    | Yes           | No                                            | No                                |
 | Shared Memory             | Yes           | No                                            | Yes                               |
-| Signals                   | No            | No                                            | N/A                               |
+| Signals                   | No            | Yes                                            | N/A                               |
 | Sockets (TCP)             | Yes           | No                                            | No                                |
 | Sockets (UDP)             | Yes           | No                                            | Yes                               |
 | Sockets (Unix; Streams)   | Yes           | No                                            | No                                |
