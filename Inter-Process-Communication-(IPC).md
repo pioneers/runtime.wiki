@@ -7,7 +7,7 @@ However, we will provide a chart here illustrating some of the key differences b
 |                           | Bidirectional | Processes Must Have Parent-Child Relationship | Can Have Multiple Readers/Writers |
 |---------------------------|---------------|-----------------------------------------------|-----------------------------------|
 | Pipes                     | No            | Yes                                           | No                                |
-| FIFO                      | No            | No                                            | No                                |
+| FIFO                      | No            | No                                            | Yes                               |
 | Serial                    | Yes           | No                                            | No                                |
 | Shared Memory             | Yes           | No                                            | Yes                               |
 | Signals                   | No            | Yes                                           | N/A                               |
