@@ -105,9 +105,13 @@ int fclose(FILE *stream);
 ```
 These two functions both close the specified file descriptor / file pointer. The file descriptor / file descriptor associated with the file pointer is freed up for use by another file opened later.
 
-For `close()`, the argument is the file descriptor to close. For `fclose()`, the argument is the file pointer to close; the contents of the output buffer associated with the file pointer is flushed before the file pointer is closed.
+For `close()`, the argument is the file descriptor to close. 
+
+For `fclose()`, the argument is the file pointer to close; the contents of the output buffer associated with the file pointer is flushed before the file pointer is closed.
 
 ## Additional Standard Library Functions
+
+The following functions provide extra utility or convenience when handling files with the buffered I/O with the standard library. 
 
 ### The `fgets()` Function
 
@@ -119,17 +123,39 @@ This function is used to return the next line from a file pointed to by the spec
 
 ### The `fflush()` Function
 
-### The `lseek()` Function
+The `fflush` function has the following definition:
+```
+int fflush(FILE *stream);
+```
+This function takes any data that is still left in the buffer between the program and the actual file and flushes it out of the buffer. After a call to this function, it is guaranteed that all data written to the file previously is actually present on the file. The argument is the file pointer to the open file. This function is slow, but is necessary when you know that a file is written out and read in simultaneously, for example, because you want the contents of the file being read in to have the contents of the latest writes in it.
 
-## Conversion Functions
+### The `lseek()` and `fseek()` Functions
 
-### The `fdopen()` Function
+The `lseek` and `fseek` functions have the following definitions:
+```
+off_t lseek(int fildes, off_t offset, int whence);
+int fseek(FILE *stream, long offset, int whence);
+```
+These functions move the file descriptor / file pointer for a given open file. The first argument is the file descriptor (for `lseek()`) / file pointer (for `fseek()`) to the open file. The new position of the file descriptor / file pointer is specified by a combination of the second and third arguments (which are basically the same—`off_t` is pretty much the same as `long`). The new position is given by adding `offset` bytes to the position specified by `whence`. `whence` can be one of three values: `SEEK_CUR`, `SEEK_SET`, or `SEEK_END` for the current position of the file pointer / descriptor, the beginning of the file, and the end of the file, respectively. For example, to move the file descriptor 10 bytes forward from its current position, you would make a call like `lseek(fd, 10, SEEK_CUR);`.
 
-### The `fileno()` Function
+## Conversion Functions `fdopen()`, `fileno()`
+
+The `fdopen` and `fileno` functions have the following definitions:
+```
+FILE *fdopen(int fildes, const char *mode);
+int fileno(FILE *stream);
+```
+These functions return a file pointer from a file descriptor (`fdopen()`) or a file descriptor from a file pointer (`fileno()`). The file descriptor / file pointer provided in the first argument of both functions must refer to a valid, currently open file descriptor / file pointer on a file. After a call to either function, both the file descriptor and the file pointer are valid ways of performing I/O on the file; the programmer can choose to perform the I/O using unbuffered or buffered I/O.
+
+The `mode` argument to `fdopen()` is a string that specifies whether the file pointer will be for reading only, writing only, etc. with exactly the same meaning as the strings described in the description of `fopen()`.
 
 ## File Descriptor Duplication
 
+These functions allow for some advanced file descriptor manipulation (these do not work for file pointers, and there are no equivalent functions for file pointers).
+
 ### The `dup()` Function
+
+
 
 ### The `dup2()` Function
 
