@@ -26,7 +26,7 @@
 
 ### Systems Concepts
 - [Overview](https://github.com/pioneers/runtime/wiki/UNIX-(Systems))
-    - [Files and Input & Output](https://github.com/pioneers/runtime/wiki/Files-and-Input-&-Output)
+    - [Files and IO](https://github.com/pioneers/runtime/wiki/Files-and-IO)
     - [Pipes and FIFOs](https://github.com/pioneers/runtime/wiki/Pipes-and-FIFOs)
     - [Processes](https://github.com/pioneers/runtime/wiki/Processes)
     - [Semaphores](https://github.com/pioneers/runtime/wiki/Semaphores)
