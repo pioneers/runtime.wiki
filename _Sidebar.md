@@ -30,7 +30,7 @@
     - [Processes](https://github.com/pioneers/runtime/wiki/Processes)
     - [Semaphores](https://github.com/pioneers/runtime/wiki/Semaphores)
     - [Threads](https://github.com/pioneers/runtime/wiki/Threads)
-- [Inter-Process Communication](https://github.com/pioneers/runtime/wiki/Inter-Process-Communication)
+- [Inter-Process Communication](https://github.com/pioneers/runtime/wiki/Inter-Process-Communication-(IPC))
     - [Pipes and FIFOs](https://github.com/pioneers/runtime/wiki/Pipes-and-FIFOs)
     - [Shared Memory](https://github.com/pioneers/runtime/wiki/Shared-Memory)
     - [Signals](https://github.com/pioneers/runtime/wiki/Signals)
