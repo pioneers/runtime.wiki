@@ -25,13 +25,12 @@
 - [Travis](https://github.com/pioneers/runtime/wiki/Travis)
 
 ### Systems Concepts
-- [Overview](https://github.com/pioneers/runtime/wiki/UNIX-(Systems))
 - [Structure and Management](https://github.com/pioneers/runtime/wiki/Structure-and-Management)
     - [Files and IO](https://github.com/pioneers/runtime/wiki/Files-and-IO)
     - [Processes](https://github.com/pioneers/runtime/wiki/Processes)
     - [Semaphores](https://github.com/pioneers/runtime/wiki/Semaphores)
     - [Threads](https://github.com/pioneers/runtime/wiki/Threads)
-- [Communication](https://github.com/pioneers/runtime/wiki/Communication)
+- [Inter-Process Communication](https://github.com/pioneers/runtime/wiki/Inter-Process-Communication)
     - [Pipes and FIFOs](https://github.com/pioneers/runtime/wiki/Pipes-and-FIFOs)
     - [Shared Memory](https://github.com/pioneers/runtime/wiki/Shared-Memory)
     - [Signals](https://github.com/pioneers/runtime/wiki/Signals)
