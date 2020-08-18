@@ -77,7 +77,7 @@ The `read` and `fread` functions have the following definition:
 ssize_t read(int fildes, void *buf, size_t nbyte);
 size_t fread(void *restrict ptr, size_t size, size_t nitems, FILE *restrict stream);
 ```
-These two functions both read a specified number of bytes from the given file descriptor / file pointer. Both functions block if there is no more input to be read from the file but the end of file has not been reached.
+These two functions both read a specified number of bytes from the given file descriptor / file pointer. Both functions block if there is no more input to be read from the file but the end of file has not been reached. Both functions return the number of bytes successfully read from the file.
 
 For `read()`, the first argument is the file descriptor to read from. The second argument is a pointer to a memory location into which the read data will be copied. The third argument is the number of bytes to read from the file descriptor. Because of how unbuffered reads work, a successful call to `read()` is actually any number of bytes read between 1 byte and the number of bytes you specified. In other words, there's no guarantee that you'll get the exact number of bytes you asked for; it could be less, but not more. 
 
@@ -85,11 +85,37 @@ For `fread()`, the first argument is a pointer to a memory location into which t
 
 ### The `write()` and `fwrite()` Functions
 
+The `write` and `fwrite` functions have the following definitions:
+```
+ssize_t write(int fildes, const void *buf, size_t nbyte);
+size_t fwrite(const void *restrict ptr, size_t size, size_t nitems, FILE *restrict stream);
+```
+These two functions both write a specified number of bytes to the specified file descriptor / file pointer. Both functions do not block and return the number of bytes successfully written to the file.
+
+For `write()`, the first argument is the file descriptor to write to, the second argument is a pointer to the data that we wish to write, and the third argument is the number of bytes to write.
+
+For `fwrite()`, the first argument is a pointer to the data that we wish to write. The second argument is the size, in bytes, of one element of the data that we wish to write. The third argument is how many elements we wish to write (a total of `size * nitems` bytes written). The fourth element is the file pointer to write to. Because the output is buffered, a call to `fwrite()` is not guaranteed to write through to the file immediately. Rather, the file will be written to some intermediate buffer, and only written to the file when the operating system has some time to spare or when the buffer is intentionally flushed by the program using the `fflush()` function (explained later).
+
 ### The `close()` and `fclose()` Functions
+
+The `close` and `fclose` functions have the following definitions:
+```
+int close(int fildes);
+int fclose(FILE *stream);
+```
+These two functions both close the specified file descriptor / file pointer. The file descriptor / file descriptor associated with the file pointer is freed up for use by another file opened later.
+
+For `close()`, the argument is the file descriptor to close. For `fclose()`, the argument is the file pointer to close; the contents of the output buffer associated with the file pointer is flushed before the file pointer is closed.
 
 ## Additional Standard Library Functions
 
 ### The `fgets()` Function
+
+The `fgets` function has the following definition:
+```
+char *fgets(char *restrict s, int n, FILE *restrict stream);
+```
+This function is used to return the next line from a file pointed to by the specified file pointer. A next line is denoted by a sequence of characters up to and including the final newline (`\n`) character. The first argument is a pointer to the location into which the data will be read. The second argument is the maximum number of characters minus one to read from the file (i.e. the size of the buffer pointed to by the first argument). The last argument is the file pointer to read from. Once a newline is encountered, `n - 1` bytes are read, or the end of file is reached, the function stops reading and places a null byte (`\0`) after the last character that was read. 
 
 ### The `fflush()` Function
 
