@@ -96,6 +96,14 @@ struct sockaddr_un {
 ```
 For abstract sockets, the `sun_path[]` value is left untouched after the `struct sockaddr_un` variable is created.
 
+## TCP vs. UDP
+
+The differences between TCP and UDP are substantial. TCP is a connection-oriented, reliable, stream-based protocol; UDP is a node-oriented, unreliable, datagram-based protocol. Under what circumstances would you prefer one over the other?
+
+Well, when you need reliability, you will need to use TCP. That's just a given. If you want to use UDP, you would need to manually write a lot of code to ensure the reliability that you need, at which point you would basically just have written the TCP protocol. No need to reinvent the wheel, just use TCP.
+
+When you need speed and dropping a few packets here and there is acceptable, you can't beat UDP. Since TCP needs to guarantee reliability, there is a lot metadata that goes into sending TCP messages between two endpoints which slow down the communication considerably, especially when network congestion is high.
+
 # Functions Used When Working With Sockets
 
 The socket API is complex and has a lot of subtleties. Some of the below functions will be explained in great detail, others more briefly; some of the functions are used for all sockets, some only for certain types of sockets. Or, they will be used in different ways depending on the type of socket.
@@ -170,26 +178,85 @@ ssize_t sendto(int socket, const void *message, size_t length, int flags, const 
 ```
 This function, though technically usable by all sockets, is only really used for sockets communicating with datagram-based protocols (i.e. UDP sockets and Unix datagram-based sockets). It is used by a datagram-based socket that wishes to send some data to a destination datagram-based socket. The first argument is the socket descriptor that the endpoint sending the data will use. The second argument is a pointer to the data to be sent (this is often a stream of bytes, like an array of `uint8_t`). The third argument is the number of bytes to send. The fourth argument is, for our purposes, always 0 (no special options or flags for sending). The fifth argument is a previously filled-out `struct sockaddr_in` or `struct sockaddr_un` specifying the address of the destination. And the sixth argument is the size of the destination address structure (so either `sizeof(struct sockaddr_in)` or` sizeof(struct sockaddr_un)`).
 
+## The `recvfrom()` Function
 
-recvfrom
+The `recvfrom` function has the following definition:
+```
+ssize_t recvfrom(int socket, void *restrict buffer, size_t length, int flags, struct sockaddr *restrict address, socklen_t *restrict address_len);
+```
+This function, like `sendto()`, is technically usable by all sockets, but is only really used for sockets communicating with datagram-based protocols (i.e. UDP sockets and Unix datagram-based sockets). It is used by a datagram-based socket to receive a message from some sender. The first argument is the socket descriptor of the socket receiving the message. The second argument is a pointer to a location into which the incoming message will be copied. The third argument is the number of bytes available at the location pointed to by the second argument (effectively, the size, in bytes, of the longest message that we are expecting to receive). The fourth argument is, for our purposes, always 0 (no special options or flags for receiving). The fifth argument is a pointer to a `struct sockaddr_in` or `struct sockaddr_un` into which the address of the sender will be copied into when this function returns (this argument can be `NULL` if this information is not desired). And the sixth argument is a pointer to a variable that is equal to the size of the address specified in the fifth argument.
 
-ip_addr
+## The `ip_addr()` and `inet_ntoa()` Functions
 
-htons
+The `ip_addr()` and `inet_ntoa()` functions have the following definitions:
+```
+in_addr_t inet_addr(const char *cp);
+char *inet_ntoa(struct in_addr in);
+```
+These two functions are useful for converting IP addresses between the human-readable string form (ex. the string `"192.168.0.24:6101"`, specifying port 6101 at the address 192.168.0.24) and the form that is used to represent IP addresses internally in the `struct sockaddr_in` address structure. `inet_addr()` converts from the string to the internal representation (and is usually used to set the `sin_addr` field of `struct sockaddr_in`). `inet_ntoa()` converts from the internal representation to the string (and is usually used to print out IP addresses in a human-readable way).
 
-htonl
+## The `htons` and `htonl` Functions
 
-# Making a Connection (Concrete)
+The `htons` and `htonl` functions have the following definitions:
+```
+uint32_t htonl(uint32_t hostlong);
+uint16_t htons(uint16_t hostshort);
+```
+These two functions convert integers (either `uint32_t` for `htonl()` or `uint16_t` for `htons()`) from their representation from the **H**ost machine to their representation on the **N**etwork. This helps explain the function names:
+* `htonl`: "Host TO Network, Longs"
+* `htons`: "Host To Network, Shorts"
+The reason these functions are necessary is because different machines have different ways of representing data; machines can be either big-endian or little-endian (we won't explain this here, you can read more about this but the point is they are incompatible ways of representing data). But, since a connection could exist between a machine that is big-endian and a machine that is little-endian, there needed to be a standard for how to represent data on the network. Otherwise, one machine would send a stream of bytes to the other machine and it would interpret those bytes incorrectly. It was settled that data would be represented in big-endian over the network. These functions, then, do absolutely nothing on big-endian machines, but reverse the order of the bytes on little-endian machines to make the number big-endian instead. They are used for converting the address and port numbers when filling in `struct sockaddr_in` variables.
+
+# Lifetime Of A Communication Pathway (Concrete)
+
+Now that we have an understanding the various types of sockets and the functions used to work with them, we will step through the process of establishing a communication pathway between two endpoints, for both the stream-based sockets and the datagram-based sockets.
+
+## Stream-based
+
+|            | Server                                    |             | Client                                    |
+|------------|-------------------------------------------|-------------|-------------------------------------------|
+|            | **SETUP**                                 |             | **SETUP**                                 |
+| `socket()` | Creates the socket                        | `socket()`  | Creates the socket                        |
+| `bind()`   | Binds to well-known address               | `bind()`    | (Optional)                                |
+| `listen()` | Sets to listening mode                    | `connect()` | Issue connection request to server        |
+| `accept()` | Waits for incoming connection request     |             |                                           |
+|            | **BLOCKING UNTIL CONNECTION ESTABLISHED** |             | **BLOCKING UNTIL CONNECTION ESTABLISHED** |
+| `read()`   | Receive incoming data from client         | `write()`   | Write data to server                      |
+| `write()`  | Write data to client                      | `read()`    | Receive incoming data from server         |
+
+## Datagram-based
+
+|              | Initial Intended Receiver ("Server")                             |              | Initial Sender ("Client")                    |
+|--------------|------------------------------------------------------------------|--------------|----------------------------------------------|
+|              | **SETUP**                                                        |              | **SETUP**                                    |
+| `socket()`   | Creates the socket                                               | `socket()`   | Creates the socket                           |
+| `bind()`     | Binds to well-known address                                      | `bind()`     | (Optional)                                   |
+|              | **COMMUNICATION**                                                |              | **COMMUNICATION**                            |
+| `recvfrom()` | Receive incoming data from client; obtain client address         | `sendto()`   | Write data to server; specify server address |
+| `sendto()`   | Write data to client; specify address obtained from `recvfrom()` | `recvfrom()` | Receive incoming data from server            |
 
 # Use in Runtime
 
-`net_handler`
+Sockets are used pretty much everywhere in Runtime. The following briefly touches on where sockets are used; for more information on the details, please visit their respective wiki pages.
 
-`executor`
+## `net_handler`
 
-`net_handler_client`
+Sockets are used in `net_handler` to talk to Dawn and Shepherd via network connections. A TCP connection is used with Shepherd, and both a TCP connection and UDP communication is used for Dawn. The UDP communication is used for transmitting gamepad data from Dawn to Runtime, and device data from Runtime to Dawn. Both of these pieces of data will be sent at very high rates across the network, and it is acceptable for a packet or two to be dropped. All other communication is done via the TCP connections, because those messages need to be sent reliably (for example, the message for sending the robot into AUTO mode needs to be reliably sent!). There is also a Unix Domain datagram-based socket that connects `net_handler` with `executor` for the passing of challenge data between the two processes.
 
-`dev_handler_client`
+## `executor`
+
+As mentioned above, `executor` uses a Unix Domain datagram-based socket that connects it to `net_handler` for receiving and sending challenge inputs and outputs, respectively.
+
+## `net_handler_client`
+
+`net_handler_client` uses sockets to connect to all of the outputs of the Runtime `net_handler` process in order to route all of `net_handler`'s output to standard output. It simultaneously acts like a connected Shepherd and connected Dawn to provide inputs and read outputs from `net_handler`.
+
+## `dev_handler_client`
+
+`dev_handler_client` needs to mimic `lowcar` devices connecting and disconnecting from Runtime. Since `lowcar` devices communicate via serial ports, which are essentially just raw byte streams, `dev_handler_client` uses Unix Domain streams-based sockets to "trick" `dev_handler` into thinking that it's talking with real Arduino devices.
 
 # Additional Resources
 
+* [TCP connection establishment under-the-hood](https://afteracademy.com/blog/what-is-a-tcp-3-way-handshake-process)
+* [Short but technical discussion of UDP](https://erg.abdn.ac.uk/users/gorry/course/inet-pages/udp.html)
+* [Litte- vs. Big-endian](https://chortle.ccsu.edu/AssemblyTutorial/Chapter-15/ass15_3.html)
