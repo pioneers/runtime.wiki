@@ -26,11 +26,13 @@
 
 ### Systems Concepts
 - [Overview](https://github.com/pioneers/runtime/wiki/UNIX-(Systems))
+- [Structure and Management](https://github.com/pioneers/runtime/wiki/Structure-and-Management)
     - [Files and IO](https://github.com/pioneers/runtime/wiki/Files-and-IO)
-    - [Pipes and FIFOs](https://github.com/pioneers/runtime/wiki/Pipes-and-FIFOs)
     - [Processes](https://github.com/pioneers/runtime/wiki/Processes)
     - [Semaphores](https://github.com/pioneers/runtime/wiki/Semaphores)
+    - [Threads](https://github.com/pioneers/runtime/wiki/Threads)
+- [Communication](https://github.com/pioneers/runtime/wiki/Communication)
+    - [Pipes and FIFOs](https://github.com/pioneers/runtime/wiki/Pipes-and-FIFOs)
     - [Shared Memory](https://github.com/pioneers/runtime/wiki/Shared-Memory)
     - [Signals](https://github.com/pioneers/runtime/wiki/Signals)
     - [Sockets](https://github.com/pioneers/runtime/wiki/Sockets)
-    - [Threads](https://github.com/pioneers/runtime/wiki/Threads)
