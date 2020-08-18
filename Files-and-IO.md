@@ -236,11 +236,15 @@ Finally, we discuss the first argument to `select()`: `nfds`. This argument spec
 
 Example "pseudocode" of the original scenario, programmed using `select()`:
 ```
+// set up
 int fd1 = open(...);
 int fd2 = open(...);
 int fd3 = open(...);
 fd_set readset;
 int nfds = (fd1 > fd2 && fd1 > fd3) ? fd1 : ((fd2 > fd1 && fd2 > fd3) ? fd2 : fd3);
+nfds += 1;
+
+// enter event-handling loop
 while (1) {
     FD_ZERO(&readset);
     FD_SET(fd1, &readset);
