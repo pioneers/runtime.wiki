@@ -204,7 +204,7 @@ uint16_t htons(uint16_t hostshort);
 ```
 These two functions convert integers (either `uint32_t` for `htonl()` or `uint16_t` for `htons()`) from their representation from the **H**ost machine to their representation on the **N**etwork. This helps explain the function names:
 * `htonl`: "Host TO Network, Longs"
-* `htons`: "Host To Network, Shorts"
+* `htons`: "Host TO Network, Shorts"
 The reason these functions are necessary is because different machines have different ways of representing data; machines can be either big-endian or little-endian (we won't explain this here, you can read more about this but the point is they are incompatible ways of representing data). But, since a connection could exist between a machine that is big-endian and a machine that is little-endian, there needed to be a standard for how to represent data on the network. Otherwise, one machine would send a stream of bytes to the other machine and it would interpret those bytes incorrectly. It was settled that data would be represented in big-endian over the network. These functions, then, do absolutely nothing on big-endian machines, but reverse the order of the bytes on little-endian machines to make the number big-endian instead. They are used for converting the address and port numbers when filling in `struct sockaddr_in` variables.
 
 # Lifetime Of A Communication Pathway (Concrete)
