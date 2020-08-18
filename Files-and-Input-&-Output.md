@@ -30,12 +30,16 @@ The scenario described above is classic _buffered_ input/output. You can imagine
 
 But are there any downsides to buffered input? Yes! Suppose you have a file that is 1000 bytes and that you have both a file descriptor (unbuffered input) and a file pointer (buffered input) open on the same file. (This is rarely necessary, however this example is to illustrate the point that you must be careful when using buffered input and make sure to always take the buffer into account when writing this kind of code.) Now suppose that you ask to read 10 bytes using the file pointer. It's possible that the standard library function went to your file and read all 1000 bytes of the file. After processing the first 10 bytes, you now have 990 bytes in your input buffer, and the memory "location" of the file descriptor is at the end of the file. If you now try to read from the file descriptor, that file descriptor will come back and give you an end of file (since the standard library function called the unbuffered `read` to get the 1000 bytes, which moved the file descriptor to the end of the file), even though you've only processed 10 bytes! The reason is that the rest of the file is in the 990 bytes of the input buffer, which the program has no access to except through the file pointer.
 
-# The Special File Descriptors
+# The Special File Descriptors / File Pointers
 
 The first three file descriptors `0`, `1`, and `2` are very special. Whenever you run a program, these three are automatically opened:
 * `0`: `stdin`, i.e. standard in, is the file descriptor pointing at the default input location of the program—typically this is your keyboard attached to your terminal screen
 * `1`: `stdout`, i.e. standard out, is the file descriptor pointing at the default output location of the program—typically this is your terminal screen. `printf()`, `puts()`, and `putc()` all direct output here.
 * `2`: `stderr`, i.e. standard error, is the file descriptor pointing at the default output location of errors reported by the program—typically this is your terminal screen. `perror()` directs output here.
+
+Since it is ugly to refer to `0`, `1`, and `2` in your code, the following names are preferred to reference the file descriptors and file pointers to standard in, standard out, and standard error:
+* File descriptors: `STDIN_FILENO`, `STDOUT_FILENO`, and `STDERR_FILENO` for `0`, `1`, and `2`
+* File pointers: `stdin`, `stdout`, and `stderr` are pointers to `FILE` for the three locations
 
 # Functions Used When Working With Files
 
@@ -155,17 +159,51 @@ These functions allow for some advanced file descriptor manipulation (these do n
 
 ### The `dup()` Function
 
-
+The `dup` function has the following definition:
+```
+int dup(int fildes);
+```
+This function takes an open, valid file descriptor and duplicates it. The returned value is the second file descriptor on the file specified by the argument. For example, if you wish to duplicate standard output, you can write `int new_stdout = dup(STDOUT_FILENO);` and now both `new_stdout` and `STDOUT_FILENO` can be used to write to standard output.
 
 ### The `dup2()` Function
 
+The `dup2` function has the following definition:
+```
+int dup2(int fildes, int fildes2);
+```
+This function takes an open file descriptor and duplicates it to another specific file descriptor. If the specified file descriptor to be duplicated to is currently open, it is first closed (unless the duplication fails for some reason). The first argument is the file descriptor that will be duplicated, and the second argument is the file descriptor that the first descriptor will be duplicated to. After the function returns, both the first and second arguments will be valid ways of performing I/O on the file described by the first descriptor. This function is useful for redirecting I/O to unusual locations, especially the three special file descriptors `STDOUT_FILENO`, `STDIN_FILENO`, and `STDERR_FILENO`. For example, suppose you have a file open with file descriptor `fd`. If you wish for standard output to instead go to this file, you can write `dup2(fd, STDOUT_FILENO);` and now both `STDOUT_FILENO` and `fd` will be valid ways of performing I/O on that file.
+
 # Unix I/O And Relationship With File Descriptors
 
-Meaning of EOF
+Now that we know more about the functions that are used for manipulating file descriptors and what file descriptors / file pointers are, we return to a more in-depth discussion about different I/O objects and creating descriptors. See the corresponding wiki pages for a more detailed look at these topics.
+
+## File Descriptors For All I/O
+
+The most basic I/O object is the ordinary file, something like `foo.txt` or `bar.config` that exists on your disk. For these, the `open()` and `fopen()` functions are the ones that give you the file descriptors / file pointers you need for reading and writing to the file.
+
+Next, there are pipes and FIFOs. These are "files" that essentially do not retain information about what has been written to them after they have been read out of them. In other words, once some data gets written to them, they store it until the data is read out, at which point that data is no longer available in the pipe / FIFO. For these, the function `pipe()` gives you _two_ file descriptors to refer to the two ends of the pipe; and the functions `mkfifo()` followed by a call to `open()` gives you a file descriptor to refer to the FIFO.
+
+Next, there are sockets. These are the foundational networking communications objects that essentially allow you to communicate with another process, be it on the same machine or on a different machine connected to the Internet. For these, the functions `socket()` and `accept()` give you the file descriptor to use to perform I/O using sockets.
+
+Next, there are serial ports. These are ports that allow programs to communicate to a device that is physically attached to the computer via a wire (typically this is things like USB devices). Serial ports operate as streams of bytes that are sent between the two devices, and have their origins in telegraph communications and morse code. For these, the `open()` function called on a device file under the directory `/dev` will give you the file descriptor to use to perform I/O using serial ports.
+
+Finally, there's shared memory. This is a mechanism to ask the operating system itself to allocate some memory that can then be accessed by multiple processes to communicate. The memory that the operating system allocates can be thought of as a file, and indeed, the function that opens the shared memory, `shm_open()`, returns a file descriptor to use to perform I/O to the shared memory (however, additional steps are normally taken to not perform I/O to the shared memory using `read()` and `write()` and the file descriptor returned by `shm_open()`).
+
+## Meaning Of `EOF`
+
+`EOF`, or "end of file", is relatively intuitive to understand when we are talking about an actual, ordinary file like `foo.txt`. If you perform a `read()` on a file descriptor that is pointing at an ordinary file and it returns with `EOF`, it means that you have reached, well, the end of the file.
+
+However, if the file descriptor is referring to a socket, pipe, or serial port, the meaning of `EOF` is not as clear. Consider the socket, for example. A connection between two machines over the internet could last for an arbitrary amount of time, and neither side knows where the "end of the file" is. So, a `read()` operation performed on a socket, pipe, FIFO, or serial port will actually block until something becomes available to read on the given I/O object. Once that data becomes available, then `read()` will return with that newly available data. For those types of I/O that have some notion of a "connection", i.e. the process that is receiving data has some way of determining whether the process that is sending data still exists, a `read()` on the receiving end can return with an `EOF`, which represents the fact that the sending end has closed the connection and no more data will be read from the process. This explanation was intentionally "hand-wavy", since the precise meaning of `EOF` is slightly different for each of these I/O objects and is described in more detail in their corresponding wiki pages.
 
 # Event-Triggered Actions (`select()`)
 
 
+
 # Use in Runtime
 
-# Additional resources
+Files are file descriptors are used literally everywhere in Runtime. It would be exhaustive and pointless to list them all here. See the pages on the various Runtime components and the other systems pages for a more refined list of where certain types of I/O is used in Runtime.
+
+# Additional Resources
+
+* [Buffered vs. Unbuffered I/O](https://stackoverflow.com/questions/1450551/buffered-vs-unbuffered-io)
+* [`dup()` and `dup2()` with output redirection](http://digi-cron.com:8080/programmations/c/lectures/8-dup.html)
