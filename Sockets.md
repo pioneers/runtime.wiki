@@ -1,3 +1,5 @@
+NOTE: A substantial amount of thought went into the writing of this page, as sockets are one of the most important networking concepts used in Runtime, but there are also a lot of subtle details to cover and is very complex. This page was therefore written in a very specific way, and intended to be read from top to bottom. Unlike many of the other pages in this Wiki which were intended to be used as references, this page was purposefully written to read more like a textbook, slowly introducing more topics and vocabulary in a (hopefully) cohesive way.
+
 # What are Sockets?
 
 Sockets are a very general way for two (or more, depending on the type of socket) endpoints (code that generates or consumes data) to communicate with each other in both directions (as opposed to [pipes](https://github.com/pioneers/c-runtime/wiki/Pipes-and-FIFOs), which are historically one-directional). We say "very general" because these two connections could be between endpoints within the same process, between endpoints on different processes on the same machine, or between endpoints on different processes on different machines (that are connected over some network, such as your local Wifi network or the Internet).
@@ -60,25 +62,114 @@ If a Unix domain socket is created and then bound without a specific file path n
 
 # Additional Comments On All Sockets
 
+## EOF Condition
+
 For TCP and Unix Domain stream-based sockets, when one end of a connection is closed, any attempt to read data from the side that is not closed will return an EOF (end-of-file) character (assuming that the side that is still open has processed all prior incoming data from the side that just closed). This lets the receiver know that the other end has closed, and should therefore start cleanup or termination operations.
 
 However, since UDP and Unix Domain datagram-based sockets are connectionless, closing all writers to a particular UDP address will not "close the connection", since there is no concept of a connection. So, a socket using a datagram-based protocol will never receive an EOF on the socket; it is up to the programmer to know when to use the UDP socket and when to determine when a socket is not necessary any more.
+
+One last thing to note: on stream-based sockets, an EOF is given by a call to `read` that returns 0. Recall that `read` returns the number of bytes read from the given file descriptor, and under normal circumstances, a `read` will block if there is nothing to read from the file descriptor. So, `read` returning with a value of 0 indicates that something abnormal happened to the connection. The confusing thing is that for datagram-based sockets, since EOF does not make sense, it is actually possible for `read` to return under normal conditions with a value of 0; that just means that the socket received a datagram, and that datagram contained no information (zero bytes). 
+
+## `struct sockaddr`
+
+This structure is, as the name suggests, used to hold socket addresses. You can imagine that IP addresses/port combinations that identify a TCP or UDP socket (ex. `192.168.0.24:6101`) looks very different from the pathname addresses of Unix domain sockets (ex. `foo.sock`). In order for the socket API to be as general as possible, many of the functions that are used when working with sockets take pointers to `struct sockaddr`, which is just a general type that specific structures that hold specific types of addresses can be cast to in the call to the function that requires a `struct sockaddr` structure in its arguments. Now let's look at the two most important specific address structures:
+
+### `struct sockaddr_in`
+
+This structure is used for holding IPv4 addresses, and it has three fields:
+```
+struct sockaddr_in {
+    sa_family_t    sin_family; // address family, will always be AF_INET for IPv4 addresses
+    in_port_t      sin_port;   // port (in network byte order; see functions `htonl()` and `htons()` for more information
+    struct in_addr sin_addr;   // internet address; see function `inet_addr()` for more information
+};
+```
+
+### `struct sockaddr_un`
+
+This structure is used for holding Unix Domain socket addresses, and it has two fields:
+```
+struct sockaddr_un {
+    sa_family_t  sun_family;  // address family, will always be AF_UNIX for Unix Domain socket addresses 
+    char         sun_path[];  // string representing name of Unix Domain socket (ex. `foo.sock`)
+};
+```
+For abstract sockets, the `sun_path[]` value is left untouched after the `struct sockaddr_un` variable is created.
 
 # Functions Used When Working With Sockets
 
 The socket API is complex and has a lot of subtleties. Some of the below functions will be explained in great detail, others more briefly; some of the functions are used for all sockets, some only for certain types of sockets. Or, they will be used in different ways depending on the type of socket.
 
-socket
+## The `socket()` Function
 
-connect
+The `socket` function has the following definition:
+```
+int socket(int domain, int type, int protocol);
+```
+This function creates a socket with the given parameters and returns the socket descriptor for the newly created socket to the caller. The first argument specifies which domain the socket will use to communicate; `AF_UNIX` for Unix Domain sockets, and `AF_INET` for both TCP and UDP sockets that use IPv4 addresses. The second argument specifies the type of communication the socket will use; `SOCK_STREAM` for stream-based communication, and `SOCK_DGRAM` for datagram-based communication. The third argument specifies the protocol to use (TCP, UDP, SCTP, etc.) but in most cases (and certainly in Runtime's use cases), given the `domain` and `type` values, the protocol can be determined (for example `AF_INET` and `SOCK_STREAM` implies the TCP protocol), in which case the `protocol` argument is just going to be 0.
 
-accept
+## The `bind()` Function
 
-listen
+The `bind` function has the following definition:
+```
+int bind(int socket, const struct sockaddr *address, socklen_t address_len);
+```
+This function binds a given socket descriptor (returned by a previous call to `socket()`) to the address specified by `address` (the second argument). The third argument is the length, in bytes, of the `address` that you passed in as the second argument (usually found by using the `sizeof` operator). If the socket being used has been created for TCP or UDP use, the second argument will be a `struct sockaddr_in` with its fields populated with the appropriate values and then cast to `struct sockaddr` in the call to `bind()`; the third argument is, then, `sizeof(struct sockaddr_in)`. Likewise, if the socket being used has been created for Unix sockets use, the second argument will be a `struct sockaddr_un` with its fields populated and then cast to `struct sockaddr` in the call to `bind()`; the third argument is, then, `sizeof(struct sockaddr_un)`.
 
-bind
+A call to `bind()` will fail if the address and port (for TCP/UDP sockets) or socket path name (for Unix sockets) specified in as the second argument is already in use by another process. Sometimes, if the process that was using that address and port previously exits prematurely or doesn't properly terminate, that socket and address will remain open and on the system for some predetermined "timeout time" (usually between 30 seconds and 2 minutes) before it is reclaimed by the operating system. If a `bind()` to that port and address occurs during this time, it will still fail, even though there is no process using it. The solution in this case is to wait for the timeout to expire before running your program again.
 
-sendto
+### Additional Remarks for TCP Connections:
+
+In normal circumstances, only the server end of a connection calls `bind()` in order to bind the socket created to _listen_ to incoming requests; this socket is the one that is bound to a well-known address and port and therefore "visible" to the outside world. Incoming connections from clients will arrive at this socket. The client end of a connection does not call `bind()` on its socket; the client merely creates the socket and then makes a connection request to the (now visible) server socket using the `connect()` function (the next function covered). If the connection is _accepted_ by the server, a full and stable TCP connection now exists between the client and the server (without any need for the client to also bind its socket).
+
+### Additional Remarks for UDP Connections:
+
+Since UDP is a connectionless protocol, the concept of a "server" and "client" are not as well-defined for UDP communication. UDP communication can only happen if the initial sender knows the location of the initial intended receiver, which means that the initial intended receiver must have bound their socket to some well-known address to make it "visible" to the outside world. Suppose you have two machines, machine A and machine B, that wish to communicate via UDP. It is known that machine A will reach out to machine B to initialize the connection (i.e. the first message sent between the two machines is going to be from A to B). Therefore, machine B must make a socket and bind it to some well-known address to that machine A knows where to send that first message to. In UDP, the functions for receiving messages also return the address of the machine that sent the message (see the function `recvfrom()`). Therefore, when machine B receives a message on its socket, it will now have machine A's address and can therefore specify machine A's address when sending a reply to machine A. So, there is no need for the "client" in a UDP connection to also bind its socket (although it is more common to do so with UDP connections than with TCP connections).
+
+### Additional Remarks for Unix Domain Socket Connections:
+
+To create a normal Unix domain socket and bind it to a pathname, specify a pathname when filling out the `struct sockaddr_un`. To create an abstract Unix domain socket (which does not have a pathname), simply create the `struct sockaddr_un`, specify the socket address family as `AF_UNIX`, and do not enter the pathname.
+
+## The `connect()` Function
+
+The `connect` function has the following definition:
+```
+int connect(int socket, const struct sockaddr *address, socklen_t address_len);
+```
+This function is only for use with stream-based sockets (i.e. TCP sockets and Unix Domain stream-based sockets). It is called from the client, and is used to make a connection request to a specified socket address and port. The specified socket address and port, given in the second argument, contains the address and port of the server to which the client is issuing a connection request. The specified socket in the first argument is the socket that was created on the client that will become the client end of the connection upon the server accepting the connection.
+
+**This function is blocking**, and only returns once the specified address and port on the server side accepts the connection request. When this function returns, a connection has been made between the specified socket and a socket on the file descriptor, which the client can now use to communicate with the server.
+
+## The `accept()` Function
+
+The `accept` function has the following definition:
+```
+int accept(int socket, struct sockaddr *restrict address, socklen_t *restrict address_len);
+```
+This function is only for use with stream-based sockets (i.e. TCP sockets and Unix Domain stream-based sockets). It is called from the server, and is used to accept an incoming connection request from a client. The first argument is the socket descriptor of the socket that has been bound by the server to the well-known, "visible" address (and set to be a _listening_ socket; see the next function). The second argument here is _not_ like the second arguments for `bind()` and `connect()`. In those functions, we populated the fields manually and then passed a pointer to the populated structure to the function in order to tell the function what address to bind to or which address to send a connection request to, respectively. In this function, we declare a variable of either type `struct sockaddr_in` or `struct sockaddr_un` (depending on what type of sockets are being used) and then pass in a pointer to that variable to `accept()`. `accept()` will _fill in the fields of that variable_ with the address of the client that issued the connection request. In this way, we can perform some basic verification on the incoming connection request to see if the connection is what we expect.
+
+The return value of this function is also not the same as any of the functions we have seen. **`accept()` returns a socket descriptor that is connected to the client that made the connection request, and is used from this point on to communicate with the client**. Make sure you understand this!! When a client makes a connection request to a server that has bound a socket to some well-known address, all incoming connection requests will go this socket. _This socket is **not** the socket that is used to talk to clients once their connection requests are accepted; it is the socket whose socket descriptor is returned by `accept()` that is used_. This behavior makes sense; since TCP is a connection-oriented protocol and each connection must only have two ends, if the socket that was bound by the server to the well-known address port was the one that made the connection to incoming connection requests, the first connection request coming in would result in a connection between the server and client, but then all other incoming connection requests would be blocked until the server created another socket and bound it to the well-known address and port. You can imagine that this behavior doesn't scale well as the number of connection requests becomes large.
+
+**This function blocks**, and only returns when there is at least one incoming connection request on the listening socket's file descriptor provided in the first argument.
+
+## The `listen()` Function
+
+The `listen` function has the following definition:
+```
+int listen(int sockfd, int backlog);
+```
+This function is only for use with stream-based sockets (i.e. TCP sockets and Unix Domain stream-based sockets). It is called from the server, and is used to make the given socket descriptor a "listening" socket that listens for incoming connection requests from potential clients. After calling this function, the socket can now be used in calls to `accept()`. The second argument, `backlog`, is the maximum number of unprocessed incoming connection requests that can exist before incoming connection requests to that particular address are dropped. In other words, the second argument indicates the size of the queue for incoming connection requests on that socket.
+
+This function does not block; it merely sets the specified socket into listening mode and does not do any waiting for incoming connection requests from clients (that is all done by calls to `accept()`).
+
+## The `sendto()` Function
+
+The `sendto` function has the following definition:
+```
+ssize_t sendto(int socket, const void *message, size_t length, int flags, const struct sockaddr *dest_addr, socklen_t dest_len);
+```
+This function, though technically usable by all sockets, is only really used for sockets communicating with datagram-based protocols (i.e. UDP sockets and Unix datagram-based sockets). It is used by a datagram-based socket that wishes to send some data to a destination datagram-based socket. The first argument is the socket descriptor that the endpoint sending the data will use. The second argument is a pointer to the data to be sent (this is often a stream of bytes, like an array of `uint8_t`). The third argument is the number of bytes to send. The fourth argument is, for our purposes, always 0 (no special options or flags for sending). The fifth argument is a previously filled-out `struct sockaddr_in` or `struct sockaddr_un` specifying the address of the destination. And the sixth argument is the size of the destination address structure (so either `sizeof(struct sockaddr_in)` or` sizeof(struct sockaddr_un)`).
+
 
 recvfrom
 
@@ -87,6 +178,8 @@ ip_addr
 htons
 
 htonl
+
+# Making a Connection (Concrete)
 
 # Use in Runtime
 
