@@ -52,7 +52,7 @@ First, the input format string is parsed to generate the fully formatted message
 
 ## The Log FIFO
 
-A FIFO (short for "First-In-First-Out") pipe is exactly what it sounds like: a pipeline of communication between one or more writers and one or more readers where the messages are written into one end of the pipe and read out the other end in the same order that they were written in. Once a reader has pulled data out of the pipe, it is no longer in the pipe.
+Please read the [wiki page on pipes and FIFOs](https://github.com/pioneers/runtime/wiki/Pipes-and-FIFOs) before proceeding.
 
 The logger uses a FIFO pipe to facilitate logging to the network. Every process that initializes the logger becomes a writer to the log FIFO (whose file path is defined is `logger.h`). The only reader of the FIFO is the network handler thread that is taking care of the connection between Runtime and Dawn, since all logs output over the network are sent to Dawn by that thread.
 
