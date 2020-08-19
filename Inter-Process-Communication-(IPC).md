@@ -32,7 +32,7 @@ However, we will provide a chart here illustrating some of the key differences b
 
 Lastly, we will give a brief summary of common use cases for the various forms of IPC:
 * **Signals**: These are used for processes to notify other processes that certain events have happened. They are not used for transferring any data.
-* **Serial Communication**: This is used between processes on different devices that are connected by wire (or other kinds of serial cables ([example](https://www.computerhope.com/jargon/s/seriport.jpg)) utilized serial communication as well). They originated with telegraph and landline technology, and essentially works by transferring raw bytes over the wire.
+* **Serial Communication**: This is used between processes on different devices that are connected by wire (usually USB, but also [other kinds of serial cables](https://www.computerhope.com/jargon/s/seriport.jpg)).
 * **Networking**: This is used when your processes are running on separate machines and connected over the network
     * TCP optimizes for reliability
     * UDP optimizes for speed (but still slow compared to communication on the same machine; may drop or duplicate datagrams)
