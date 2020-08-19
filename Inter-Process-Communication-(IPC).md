@@ -31,7 +31,7 @@ However, we will provide a chart here illustrating some of the key differences b
 | Sockets (Unix; Datagrams) | Yes      | No                  | No               | No           | Yes                     | Yes                     |
 
 Lastly, we will give a brief summary of common use cases for the various forms of IPC:
-* **On Different Machines**: These IPC methods are used for communication between different machines
+* **On Different Machines**: These IPC methods are used for communication between different machines.
     * **Serial Communication**: This is used between processes on different devices that are connected by wire (usually USB, but also [other kinds of serial cables](https://www.computerhope.com/jargon/s/seriport.jpg)).
     * **Networking**: This is used when your processes are running on separate machines and connected over the network
         * TCP optimizes for reliability
