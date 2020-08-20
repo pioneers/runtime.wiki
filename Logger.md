@@ -60,7 +60,7 @@ By default, when a process opens a FIFO pipe, it is in what's called "blocking" 
 
 Below is a state machine diagram detailing how the log FIFO moves from one state to the next. (This diagram can be found at `docs/Log-FIFO-State-Machine.png`)
 
-![Log-FIFO-State-Machine](https://github.com/pioneers/c-runtime/blob/docs_issue_68/docs/Log-FIFO-State-Machine.png)
+![Log-FIFO-State-Machine](https://github.com/pioneers/runtime/blob/master/docs/Log-FIFO-State-Machine.png)
 
 `fifo_up` is a global variable that represents whether the pipe is ready to be written to (`fifo_up = 1`) or not (`fifo_up = 0`). When the logger is initialized with `logger_init`, `fifo_up = 0` to start with, and `logger_init` tries to make and open the FIFO pipe for a first time. The first process to call `mkfifo` will succeed, because the FIFO pipe will not exist on the system and the pipe will be created successfully. Afterwards, every call to `mkfifo` from any process will fail, because you cannot create two FIFO pipes with the same name. We ignore this error (`EEXIST`).
 
