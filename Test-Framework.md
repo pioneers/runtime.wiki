@@ -14,7 +14,7 @@ Our test framework contains two broad parts:
 
 At an extremely high level, the way we test Runtime is by "black-boxing" it, i.e. we try to abstract Runtime itself away as just a "function" (a black box) that receives input and generates some output as a result of those inputs. The inputs and outputs that we receive can be visualized in the following diagram (`docs/Runtime-Black-Box.png`):
 
-![Runtime-Black-Box](https://github.com/pioneers/c-runtime/blob/docs_issue_68/docs/Runtime-Black-Box.png)
+![Runtime-Black-Box](https://github.com/pioneers/runtime/blob/master/docs/Runtime-Black-Box.png)
 
 This means that in order to test Runtime, we need three things:
 1. Some way to "spawn" Runtime locally on a computer, without any external stimuli (ex. Shepherd connecting, Dawn connecting, devices connecting...)
@@ -83,11 +83,11 @@ For each process in Runtime (and shared memory), there is also a corresponding *
 
 **All of the interfaces provided by all of the clients _COMBINED_, plus the functions provided in `test.h`, make up the functions that are available for use in automated tests in `tests/integration`.** This combined interface should give the test the ability to start and stop any Runtime process, to retrieve the output and examine the state of Runtime, and to provide inputs to the system. The diagram below shows the relationship between an automated test, the `net_handler_cli`, `net_handler_client`, and `net_handler` itself (this diagram applies in general (sort of—more caveats later) to all Runtime client/CLI/process trios). (`docs/CLI-Client-Test-Relationship.png`):
 
-![CLI-Client-Test-Relationship](https://github.com/pioneers/c-runtime/blob/docs_issue_68/docs/CLI-Client-Test-Relationship.png)
+![CLI-Client-Test-Relationship](https://github.com/pioneers/runtime/blob/master/docs/CLI-Client-Test-Relationship.png)
 
 Below is a diagram showing the typical usage of a client (here, `net_handler_client` is used as an example) and the lifetime of the spawned `net_handler` process. Time passes from top to bottom, and the white boxes on the dotted lines indicate the time that the given entity is in existence / is being used. (`docs/Client-Lifetime.png`):
 
-![Client-Lifetime](https://github.com/pioneers/c-runtime/blob/docs_issue_68/docs/Client-Lifetime.png)
+![Client-Lifetime](https://github.com/pioneers/runtime/blob/master/docs/Client-Lifetime.png)
 
 ## Modifying the `PYTHONPATH` for the Executor
 
@@ -117,7 +117,7 @@ Therefore, the `shm_client` `start` function calls `execlp` on the `shm_start` e
 
 Crucially, in the `start` function, the parent calls `shm_init` after waiting for the child to finish. This allows the program using the `shm_client` to view the contents of shared memory by calling the `print_shm` function (useful in both the CLI and in tests). Without it, the `print_shm` function would generate a segmentation fault because the semaphores and shared memory blocks would not have been initialized yet. The following is a timeline of events for `shm_client`. Time passes from top to bottom, and the white boxes on the dotted lines indicate the time that the given entity is in existence / is being used. (`docs/Shm-Client`):
 
-![Shm-Client](https://github.com/pioneers/c-runtime/blob/docs_issue_68/docs/Shm-Client.png)
+![Shm-Client](https://github.com/pioneers/runtime/blob/master/docs/Shm-Client.png)
 
 ## `dev_handler_client` Quirks; Test Devices
 
@@ -142,7 +142,7 @@ The way to enable UDP output is by calling the `print_next_dev_data` function in
 
 Below is a diagram that helps visualize the output suppression mechanism (`docs/Net-Client-Output-Suppression.png`):
 
-![Net-Client-Output-Suppression](https://github.com/pioneers/c-runtime/blob/docs_issue_68/docs/Net-Client-Output-Suppression.png)
+![Net-Client-Output-Suppression](https://github.com/pioneers/runtime/blob/master/docs/Net-Client-Output-Suppression.png)
 
 One last point to make. You may wonder why output suppression has to write to `/dev/null`, i.e. why don't we just ignore the messages coming in on a socket when we want to suppress output? The answer lies in a very subtle implementation detail of sockets. Basically, when messages arrive on sockets, they arrive asynchronously—the program that is using that socket on the machine has no control over when data will arrive on the socket. Therefore, the data is first stored by the operating system _in a temporary buffer_, so when the program calls `read` on the socket, the operating system can feed the data in that temporary buffer to the program.
 
@@ -150,7 +150,7 @@ If we simply ignore all input coming from the socket when we want to suppress ou
 
 Below is a diagram explaining the difference between the two approaches: ignoring when suppressing output (incorrect) and reading out and dumping to `/dev/null` to suppress (correct) (`docs/Dump-To-Dev-Null`):
 
-![Dump-To-Dev-Null](https://github.com/pioneers/c-runtime/blob/docs_issue_68/docs/Dump-To-Dev-Null.png)
+![Dump-To-Dev-Null](https://github.com/pioneers/runtime/blob/master/docs/Dump-To-Dev-Null.png)
 
 ## Output Capture When Running Tests
 
@@ -162,4 +162,4 @@ If you are unfamiliar with pipes, please read the [wiki page on pipes](https://g
 
 (`docs/Test-Output-Redirect-Logic.png`):
 
-![Test-Output-Redirect-Logic](https://github.com/pioneers/c-runtime/blob/docs_issue_68/docs/Test-Output-Redirect-Logic.png)
+![Test-Output-Redirect-Logic](https://github.com/pioneers/runtime/blob/master/docs/Test-Output-Redirect-Logic.png)
