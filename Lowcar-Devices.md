@@ -1,7 +1,10 @@
 # Lowcar Devices
-https://docs.google.com/document/d/1UQ4S0Z1hevlhVHRnRw2HBcYd12Zht5qH7URCGeI2TPI/edit
+Devices that work are supported by the low car protocol. This section contains an assortment of physical devices and "virtual" devices, along with their parameters and a description of each device
 
-**WORK IN PROGRESS STILL**
+**WORK IN PROGRESS**
+
+# Physical Devices
+These devices are part of the students toolkit. I would recommend playing around with them when you get the chance. Not only is good to visualize the parameters, it's also really fun :)
 
 **LIMIT SWITCH**
 A limit switch is a device wired to three switches. These switches, SWITCH1, SWITCH2, and SWITCH3, each have a metal actuator attached to them. The original use of a limit switch is as the name implies, to limit an object from going past a certain endpoint. Unlike the original use, however, we allow students to dictate what action the robot should perform if the actuator was pressed against. Students also have free range to put the three switches wherever they please. Each switch has a boolean, read-only value that changes depending on whether the actuator was pressed against. This value can be read from the pin that the corresponding limit switch is attached too.
