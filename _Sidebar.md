@@ -16,11 +16,13 @@
 - [Test Framework](https://github.com/pioneers/runtime/wiki/Test-Framework)
 
 ### Tools/Libraries
+- Important
+    - [Docker](https://github.com/pioneers/runtime/wiki/Docker)
+    - [Make](https://github.com/pioneers/runtime/wiki/Make)
+    - [Protobufs](https://github.com/pioneers/runtime/wiki/Protobufs)
+- Advanced/Specific
 - [Bash](https://github.com/pioneers/runtime/wiki/Bash)
 - [Cython](https://github.com/pioneers/runtime/wiki/Cython)
-- [Docker](https://github.com/pioneers/runtime/wiki/Docker)
-- [Make](https://github.com/pioneers/runtime/wiki/Make)
-- [Protobufs](https://github.com/pioneers/runtime/wiki/Protobufs)
 - [Python C API](https://github.com/pioneers/runtime/wiki/Python-C-API)
 - [Systemd](https://github.com/pioneers/runtime/wiki/Systemd)
 - [Travis](https://github.com/pioneers/runtime/wiki/Travis)
