@@ -7,7 +7,7 @@ service net_handler start
 service dev_handler start
 service executor start
 ```
-or by using the `run.sh` shell script with `./run.sh` in the terminal from the top-level Runtime directory.
+or by using the `scripts/run.sh` shell script with `runtime run` in the terminal from any directory.
 
 ## Process Cleanup
 
@@ -28,6 +28,8 @@ Check that the challenge socket and the log FIFO are reset by removing them if t
 ls /tmp
 ```
 and if you see either `challenge.sock` or `log-fifo` in the output, remove them with `rm /tmp/challenge.sock` and `rm /tmp/log-fifo`, respectively.
+
+If you are running tests, there might also be a bunch of unused challenge sockets of in the `/tmp` directory that look like `ttyACM*`, where `*` represents some number. Remove all of those too, with `rm /tmp/ttyACM*`.
 
 Check that the shared memory is removed if it exists. Do:
 ```
