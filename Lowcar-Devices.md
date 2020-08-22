@@ -50,7 +50,7 @@ Each switch has a boolean, read-only value that changes depending on whether the
 |--------|-------|---------|-----------|
 | left   | FLOAT | 1       | 0         |
 | center | FLOAT | 1       | 0         |
-| rught  | FLOAT | 1       | 0         |
+| right  | FLOAT | 1       | 0         |
 
 A line follower is an active sensor that shines an infrared light down and reads the reflection of said infrared light. There are three sensors attached to the bottom of the limit switch to read the reflected light. Using the reflected light, the line follower can send how much light was reflected in three main areas relative to the infrared light: the left to it, the center, or middle, of it, and the right of it. The reflected light values are represented as floats with a range between 0 and 1, where 0 represents no light reflected and 1 represents all the infrared light being reflected. The device then takes that value from the sensor, and subtracts it from 1 to get the total amount of light reflected. 
 
@@ -58,6 +58,18 @@ Each sensor returns a value and by getting the value from the pin associated wit
 
 
 ## **Battery Buzzer**
+
+| Name       | type  | Readble | Writeable |
+|------------|-------|---------|-----------|
+| is_unsafe  | BOOL  | 1       | 0         |
+| calibrated | BOOL  | 1       | 0         |
+| v_cell1    | FLOAT | 1       | 0         |
+| v_cell2    | FLOAT | 1       | 0         |
+| v_cell3    | FLOAT | 1       | 0         |
+| v_batt     | FLOAT | 1       | 0         |
+| dv_cell2   | FLOAT | 1       | 0         |
+| dv_cell3   | FLOAT | 1       | 0         |
+
 Have you ever thought about how your robot’s battery is doing? Well guess what, us too! With the battery buzzer, students are able to plug their battery into this device and get readings on how their device is doing and whether its safe to continue usage. Battery buzzer is on the larger side of device parameters, coming in at 8 parameters.
 
 The first param is is_unsafe. This param is mostly determined by handle_safety() which in turn, calls compute_safety(). Compute_safety() checks for 4 cases of unsafe conditions in the battery based on the most recent battery readings. These include:
@@ -78,12 +90,25 @@ Lastly, we have the v_batt parameter which is essentially just the v_cell3 param
 
 
 ## **Servo Controller**
+
+| Name   | type  | Readble | Writeable |
+|--------|-------|---------|-----------|
+| servo0 | FLOAT | 1       | 1         |
+| servo1 | FLOAT | 1       | 1         |
+
 A servo controller is a device that controls the movement of two servo motors it is attached too. Servos are small mechanical devices that allow students to make precise movements without the size and weight of a regular motor. The tradeoff here is that it has significantly less power than a motor and has a smaller range of motion.
 
 Both servos, servo1 and servo2, serve as parameters to the servo controller and are readable and writeable parameters. Upon initialization, the servo controller resets the servos to a default starting position and sets the values in the position array to 0. The servo also isn’t technically connected to a pin on the servo controller until the first write to that servo. If already attached or after being attached, the servo controller then calculates how much to move the servo by depending on its starting position and the input that was fed to the servo controller. Each servo has a range of motion of 180 degrees. We can also read each servo’s current positions by grabbing it from the positions array. Each servo’s position is stored as a float.
 
 
 ## **Polar Bear**
+
+| Name          | type  | Readble | Writeable |
+|---------------|-------|---------|-----------|
+| duty_cycle    | FLOAT | 1       | 1         |
+| motor_current | FLOAT | 1       | 0         |
+| deadband      | FLOAT | 1       | 1         |
+
 Ah yes the beautiful polar bear. Quite a majestic device really. The polar bear is known as a motor controller. Essentially, a motor controller manages the movement speed of the motor it is attached to. This reliable beauty has three parameters.
 
 The first one is duty_cycle, a float value which essentially dictates how powerful the motor should be and in what direction. Students are allowed to modify this to be a value between -1 and 1, where 1 is max power in a clockwise direction and -1 is power in a counterclockwise direction. 
@@ -96,6 +121,9 @@ Other functionalities of the motor controller is that it has LEDs that light up 
 
 
 ## **Distance Sensor**
+
+**WAITING ON ELECTRICAL FOR EXACT PARAMETERS**
+
 The distance sensor is another active sensor in the student’s toolkit. The sensor does as is described, it detects the distance between the sensor and an object in front of it. The range of distance it reads is from 0cm to 500 cm. The distance sensor is, in fact, two sensors on this one device. 
 
 The first sensor is an ultrasonic sensor. This sensor utilizes ultrasonic waves and theior reflections to detect how far away an object is.  It is stored as a read only long. The ultrasonic sensor can pick up the distance of objects from about 500cm away. One drawback about the ultrasonic sensor is it can get “fuzzy” at closer ranges, i.e. about 5cm. However, our brilliant staff from electrical have come up with a solution! 
@@ -104,6 +132,25 @@ When the sensor is too close to an object, the IR sensor kicks in to notify the 
 
 
 ## **KoalaBear**
+| Name          | type  | Readble | Writeable |
+|---------------|-------|---------|-----------|
+| duty_cycle_a  | FLOAT | 1       | 1         |
+| deadband_a    | FLOAT | 1       | 1         |
+| current_a     | FLOAT | 1       | 1         |
+| pid_enabled_a | BOOL  | 1       | 1         |
+| pid_kp_a      | FLOAT | 1       | 1         |
+| pid_ki_a      | FLOAT | 1       | 1         |
+| pid_kd_a      | FLOAT | 1       | 1         |
+| enc_a         | FLOAT | 1       | 1         |
+| duty_cycle_b  | FLOAT | 1       | 1         |
+| deadband_b    | FLOAT | 1       | 1         |
+| current_b     | FLOAT | 1       | 1         |
+| pid_enabled_b | BOOL  | 1       | 1         |
+| pid_kp_b      | FLOAT | 1       | 1         |
+| pid_ki_b      | FLOAT | 1       | 1         |
+| pid_kd_b      | FLOAT | 1       | 1         |
+| enc_b         | FLOAT | 1       | 1         |
+
 KoalaBear is the newest motor controller and the one that will be used from here on out. It has the same basic functionality as the PolarBear, it controls the motor’s speed, but is more advanced and has greater functionality than its predecessor. One of the two big changes is that a single KoalaBear can reign supremacy over two motors as opposed to the one like with a PolarBear. Because of this change, the KoalaBear comes with 16 parameters, making it a thicc device. 8 of the parameters are dedicated to “motor A” and the other 8 are dedicated to “motor b.” 
 
 The first three parameters are exactly like PolarBear’s parameters, duty_cycle, deadband, and current. Duty_cycle, once again, is the speed the students want the motor to operate at. It is a float ranging from -1 to 1. A deadband is a threshold that the duty_cycle input must pass before any changes are made to the motor. It is also a float between 0 and 1. The third parameter is the current of the motor, which at the time of writing this, still needs to be implemented. For a little more detail and example on how these parameters work together, I recommend checking out the section on Polar Bear devices.
@@ -122,28 +169,53 @@ These devices exist for testing purposes and mimic physical lowcar devices. They
 
 
 ## **TimeTestDevice**
+
+| Name      | type | Readble | Writeable |
+|-----------|------|---------|-----------|
+| GET_TIME  | BOOL | 1       | 1         |
+| TIMESTAMP | INT  | 1       | 0         |
+
 The TimeTestDevice is essentially a device used for performance testing. With this device, we are testing the responsiveness between a button press and the time a device receives a response from net handler. Of course this isn’t an exact measurement but rather a best approximation.
 
 This device has two parameters, get_time, a bool value which sets of the change in the next parameter, timestamp. Timestamp is an int that takes the last 9 digits of the time in milliseconds. This is because the time is in UNIX epoch, so the later digits aren’t necessarily as important. This device returns that time stamp so we can then subtract the time of a button press to the response of the device.
 
 
 ## **UnstableTestDevice**
+
+| Name        | type | Readble | Writeable |
+|-------------|------|---------|-----------|
+| NUM_ACTIONS | INT  | 1       | 0         |
+
 Another virtual device that we use for testing. This device is supposed to mimic a real lowcar device for very few seconds. After those seconds, the device goes silent and doesn’t send any more packets. This is to test that lowcar properly disconnects the device from shared memory after the device goes silent. 
 
 The only parameter in this virtual devuce is the NUM_ACTIONS param which is essentially a counter that gets checked and incremented on each device_action. Once it passes a threshold, the device sleeps for 60 seconds, giving dev_handler more than enough time to properly handle the device.
 
 
 ## **UnresponsiveTestDevice**
+
+**NO PARAMETERS**
+
 A device that does nothing. It just sleeps. Still more active than me in history classes sooooo :p
 
 In all seriousness this is just to make sure that a device that doesn't send back an ACK also doesn't get connected to shared memory.
 
 
 ## **ForeignTestDevice**
+
+**NO PARAMETERS**
+
 This device continuosly sends random bytes. It does include the delimiter, 0x00, but outside of that it's just random bytes that don't really mean anything. This device is also used to make sure no communication continues between a dev_handler and a device that doesn't send an ack.
 
 
 ## **SimpleTestDevice**
+
+| Name       | type  | Readble | Writeable |
+|------------|-------|---------|-----------|
+| INCREASING | INT   | 1       | 0         |
+| DOUBLING   | FLOAT | 1       | 0         |
+| FLIP_FLOP  | BOOL  | 1       | 0         |
+| MY_INT     | INT   | 1       | 1         |
+
 This virtual device acts low a lowcar device with a few parameters. The three out of the four are read-only parameters and the fourth one is a readable and writeable parameter. Upon each action, the device modifies its read only parameters. Its read only params cover all possible parameters in a lowcar device, ints, floats, and bools. This device is ideally used for sanity checks to make sure that dev handler and lowcar are both properly functioning. 
 
 
