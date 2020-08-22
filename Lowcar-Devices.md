@@ -1,20 +1,47 @@
 # Lowcar Devices
-Devices that work are supported by the low car protocol. This section contains an assortment of physical devices and "virtual" devices, along with their parameters and a description of each device
+Devices that work are supported by the lowcar protocol. This section contains an assortment of physical devices and "virtual" devices, along with their parameters and a description of each device
 
 **WORK IN PROGRESS**
 
 # Physical Devices
 These devices are part of the students toolkit. I would recommend playing around with them when you get the chance. Not only is good to "visualize" the parameters, it's also really fun :)
 
+
+## **Dummy Device**
+
+| Name     | type  | Readble | Writeable |
+|----------|-------|---------|-----------|
+| RUNTIME  | INT   | 1       |           |
+| SHEPHERD | FLOAT | 1       |           |
+| DAWN     | BOOL  | 1       |           |
+| DEVOPS   | INT   | 1       |           |
+| ATLAS    | FLOAT | 1       |           |
+| INFRA    | BOOL  | 1       |           |
+| SENS     | INT   |         | 1         |
+| PDB      | FLOAT |         | 1         |
+| MECH     | BOOL  |         | 1         |
+| CPR      | INT   |         | 1         |
+| EDU      | FLOAT |         | 1         |
+| EXEC     | BOOL  |         | 1         |
+| PIEF     | INT   | 1       | 1         |
+| FUNTIME  | FLOAT | 1       | 1         |
+| SHEEP    | BOOL  | 1       | 1         |
+| DUSK     | INT   | 1       | 1         |
+
+This thicc boi is as the name implies, a dummy device with no advanced functionality. This only really used for testing purposes on a bare physical Arduino micro. It allows us to experiment and test all the possible parameters and their functionalities. It allows us to simulate how a lowcar device may interact with dev_handler and the lowcar protocol. It has a decent amount of read-only, write-only, and readable/writeable params based on the different runtime teams and a couple of easter eggs ;)
+
+
 ## **LIMIT SWITCH**
 A limit switch is a device wired to three switches. These switches, SWITCH1, SWITCH2, and SWITCH3, each have a metal actuator attached to them. The original use of a limit switch is as the name implies, to limit an object from going past a certain endpoint. Unlike the original use, however, we allow students to dictate what action the robot should perform if the actuator was pressed against. Students also have free range to put the three switches wherever they please. 
 
 Each switch has a boolean, read-only value that changes depending on whether the actuator was pressed against. This value can be read from the pin that the corresponding limit switch is attached too.
 
-## **LINE FOLLOWER**
-A line follower is an active sensor that shines an infrared light down and reads the reflection of said infrared light. There are three sensors attached to the bottom of the limit switch to read the reflected light. Using the reflected light, the line follower can send how much light was reflected in three main areas relative to the infrared light: the left to it, the center, or middle, of it, and the right of it. The reflected light values are represented as floats with a range between 0 and 1, where 0 represents no light reflected and 1 represents all the infrared light being reflected. 
 
-The device then takes that value from the sensor, and subtracts it from 1 to get the total amount of light reflected. Each sensor returns a value and by getting the value from the pin associated with the sensor, the students can make calculated moves based on what the line follower is reading.
+## **LINE FOLLOWER**
+A line follower is an active sensor that shines an infrared light down and reads the reflection of said infrared light. There are three sensors attached to the bottom of the limit switch to read the reflected light. Using the reflected light, the line follower can send how much light was reflected in three main areas relative to the infrared light: the left to it, the center, or middle, of it, and the right of it. The reflected light values are represented as floats with a range between 0 and 1, where 0 represents no light reflected and 1 represents all the infrared light being reflected. The device then takes that value from the sensor, and subtracts it from 1 to get the total amount of light reflected. 
+
+Each sensor returns a value and by getting the value from the pin associated with the sensor, the students can make calculated moves based on what the line follower is reading.
+
 
 ## **Battery Buzzer**
 Have you ever thought about how your robot’s battery is doing? Well guess what, us too! With the battery buzzer, students are able to plug their battery into this device and get readings on how their device is doing and whether its safe to continue usage. Battery buzzer is on the larger side of device parameters, coming in at 8 parameters.
@@ -39,7 +66,8 @@ Lastly, we have the v_batt parameter which is essentially just the v_cell3 param
 ## **Servo Controller**
 A servo controller is a device that controls the movement of two servo motors it is attached too. Servos are small mechanical devices that allow students to make precise movements without the size and weight of a regular motor. The tradeoff here is that it has significantly less power than a motor and has a smaller range of motion.
 
-Both servos, servo1 and servo2, serve as parameters to the servo controller and are readable and writeable parameters. Upon initialization, the servo controller resets the servos to a default starting position and sets the values in the position array to 0. The servo also isn’t technically connected to a pin on the servo controller until the first write to that servo. If already attached or after being attached, the servo controller then calculates how much to move the servo by depending on its starting position and the input that was fed to the servo controller. Each servo has a range of motion of 180 degrees. We can also read each servo’s current positions by grabbing it from the positions array. Each servo’s position is stored as a float
+Both servos, servo1 and servo2, serve as parameters to the servo controller and are readable and writeable parameters. Upon initialization, the servo controller resets the servos to a default starting position and sets the values in the position array to 0. The servo also isn’t technically connected to a pin on the servo controller until the first write to that servo. If already attached or after being attached, the servo controller then calculates how much to move the servo by depending on its starting position and the input that was fed to the servo controller. Each servo has a range of motion of 180 degrees. We can also read each servo’s current positions by grabbing it from the positions array. Each servo’s position is stored as a float.
+
 
 ## **Polar Bear**
 Ah yes the beautiful polar bear. Quite a majestic device really. The polar bear is known as a motor controller. Essentially, a motor controller manages the movement speed of the motor it is attached to. This reliable beauty has three parameters.
@@ -60,6 +88,7 @@ The first sensor is an ultrasonic sensor. This sensor utilizes ultrasonic waves 
 
 When the sensor is too close to an object, the IR sensor kicks in to notify the sensor that there is an object in front of it. The drawback for the IR sensor is it’s only a Boolean value. It cannot say how far an object is, only if its close. The IR sensor has a range of about 30 cm. 
 
+
 ## **KoalaBear**
 KoalaBear is the newest motor controller and the one that will be used from here on out. It has the same basic functionality as the PolarBear, it controls the motor’s speed, but is more advanced and has greater functionality than its predecessor. One of the two big changes is that a single KoalaBear can reign supremacy over two motors as opposed to the one like with a PolarBear. Because of this change, the KoalaBear comes with 16 parameters, making it a thicc device. 8 of the parameters are dedicated to “motor A” and the other 8 are dedicated to “motor b.” 
 
@@ -69,32 +98,42 @@ Before moving on to the next set of parameters, we must first talk about the oth
 
 PID, which stands for proportional integral derivative, is a control loop feedback mechanism to control variables and give the most stable outputs. Essentially, it uses its own outputs as a variable in the inputs to produce accurate outputs. It does this by trying to minimize the “error” of the system down to zero. When the system first starts up, its error to the outcome is initially high, since we haven’t achieved the desired outcome. What I mean by this, is that the closer we get the desired outcome, the more our error will decrease which will be taken into account by the system. To calculate the error, we must sum three things together: the error itself, the accumulated error, and the expected error. These three are respectively multiplied by constant weights KP, KI, and KD. These K values must be adjusted correctly so that its not overtly sensitive or lack sensitivity. For a more in-depth, cohesive explanation, check out these videos: [God Tier PID explanation](https://www.youtube.com/watch?v=UR0hOmjaHp0) and [PID Examples](https://www.youtube.com/watch?v=XfAt6hNV8XM)!
 
-PID can be used for many scenarios, but in our case, we just want to make sure the motor’s drive our robot at the appropriate speed. This is only used if the flag pid_enabled is set to true for either motor. When the robot moves forward, we use the enc_a/enc_b variables as the current position to calculate the error values and the desired output. The desired output is a value between [-1,1] that will be used to tell us how much to adjust the motor controller pins by. Upon each calculation, the values that were generated in this iteration are stored into previous values for use at the next calculation. Each motor comes with its own KP, KI, and KD variables as floats to use in this calculation. The output is then fed into the drive() function in Koalabear to set the appropriate pins at the needed positions to get the robot to move at its intended speed. To move forward, we set the pwm2 pin to 255 and move pmw1 down to the calculated number. To move backwards, we set pmw1 to 255 and the pmw2 pin to the calculated number. This device is really remarkable and really shows the might of our Electrical team!
+PID can be used for many scenarios, but in our case, we just want to make sure the motor’s drive our robot at the appropriate speed. This is only used if the flag pid_enabled is set to true for either motor. When the robot moves forward, we use the enc_a/enc_b variables as the current position to calculate the error values and the desired output. The desired output is a value between [-1,1] that will be used to tell us how much to adjust the motor controller pins by. Upon each calculation, the values that were generated in this iteration are stored into previous values for use at the next calculation. Each motor comes with its own KP, KI, and KD variables as floats to use in this calculation. 
 
-## **Dummy Device**
-This thicc boi is as the name implies, a dummy device with no advanced functionality. This only really used for testing purposes on a bare physical Arduino micro. It allows us to experiment and test all the possible parameters and their functionalities. It allows us to simulate how a low car device may interact with dev_handler and the lowcar protocol. It has a decent amount of read-only, write-only, and readable/writeable params based on the different runtime teams and a couple of easter eggs ;)
+The output is then fed into the drive() function in Koalabear to set the appropriate pins at the needed positions to get the robot to move at its intended speed. To move forward, we set the pwm2 pin to 255 and move pmw1 down to the calculated number. To move backwards, we set pmw1 to 255 and the pmw2 pin to the calculated number. This device is really remarkable and really shows the might of our Electrical team!
+
 
 # Virtual Devices
-These devices exist for testing purposes and mimic physical low car devices. They allow us to write a wide range of tests.
+These devices exist for testing purposes and mimic physical lowcar devices. They allow us to write a wide range of tests.
+
 
 ## **TimeTestDevice**
-A virtual device used for testing purposes. The TimeTestDevice is essentially a device used for performance testing. With this device, we are testing the responsiveness between a button press and the time a device receives a response from net handler. Of course this isn’t an exact measurement but rather a best approximation. This device has two parameters, get_time, a bool value which sets of the change in the next parameter, timestamp. Timestamp is an int that takes the last 9 digits of the time in milliseconds. This is because the time is in UNIX epoch, so the later digits aren’t necessarily as important. This device returns that time stamp so we can then subtract the time of a button press to the response of the device.
+The TimeTestDevice is essentially a device used for performance testing. With this device, we are testing the responsiveness between a button press and the time a device receives a response from net handler. Of course this isn’t an exact measurement but rather a best approximation.
+
+This device has two parameters, get_time, a bool value which sets of the change in the next parameter, timestamp. Timestamp is an int that takes the last 9 digits of the time in milliseconds. This is because the time is in UNIX epoch, so the later digits aren’t necessarily as important. This device returns that time stamp so we can then subtract the time of a button press to the response of the device.
+
 
 ## **UnstableTestDevice**
-Another virtual device that we use for testing. This device is supposed to mimic the real Lowcar device for very few seconds. After those seconds, the device goes silent and doesn’t send any more packets. This is to test that low car properly disconnects the device from shared memory after the device goes silent. The only parameter in this virtual devuce is the NUM_ACTIONS param which is essentially a counter that gets checked and incremented on each device_action. Once it passes a threshold, the device sleeps for 60 seconds, giving dev_handler more than enough time to properly handle the device.
+Another virtual device that we use for testing. This device is supposed to mimic a real lowcar device for very few seconds. After those seconds, the device goes silent and doesn’t send any more packets. This is to test that lowcar properly disconnects the device from shared memory after the device goes silent. 
+
+The only parameter in this virtual devuce is the NUM_ACTIONS param which is essentially a counter that gets checked and incremented on each device_action. Once it passes a threshold, the device sleeps for 60 seconds, giving dev_handler more than enough time to properly handle the device.
+
 
 ## **UnresponsiveTestDevice**
 A device that does nothing. It just sleeps. Still more active than me in history classes sooooo :p
 
-In all seriousness this is just to make sure that a device that doesn't send back an ACK doesn't get connected to shared memory.
+In all seriousness this is just to make sure that a device that doesn't send back an ACK also doesn't get connected to shared memory.
+
 
 ## **ForeignTestDevice**
 This device continuosly sends random bytes. It does include the delimiter, 0x00, but outside of that it's just random bytes that don't really mean anything. This device is also used to make sure no communication continues between a dev_handler and a device that doesn't send an ack.
 
+
 ## **SimpleTestDevice**
-This virtual device acts low a low car device with a few parameters. The three out of the four are read-only parameters and the fourth one is a readable and writeable parameter. Upon each action, the device modifies its read only parameters. Its read only params cover all possible parameters in a low car device, ints, floats, and bools. This device is ideally used for sanity checks to make sure that dev handler and low car are both properly functioning. 
+This virtual device acts low a lowcar device with a few parameters. The three out of the four are read-only parameters and the fourth one is a readable and writeable parameter. Upon each action, the device modifies its read only parameters. Its read only params cover all possible parameters in a lowcar device, ints, floats, and bools. This device is ideally used for sanity checks to make sure that dev handler and lowcar are both properly functioning. 
+
 
 ## **GeneralTestDevice**
-Exactly like a SimpleTestDevice but exercises all 32 parameters. Just like SimpleTestDevice it is an assortment of int, float, and bool values. The first 16 parameters are all read only and are changed upon each device action. The names of these parameters describe what exactly is changing on each device action. The other 16 are readable and writeable parameters that can be modified by student code or our tests. This virtual device is used across many of our dev handler test.
+Exactly like a SimpleTestDevice but exercises all 32 parameters. Just like SimpleTestDevice it is an assortment of int, float, and bool values. The first 16 parameters are all read only and are changed upon each device action.
 
-
+The names of these parameters describe what exactly is changing on each device action. The other 16 are readable and writeable parameters that can be modified by student code or our tests. This virtual device is used across many of our dev handler test.
