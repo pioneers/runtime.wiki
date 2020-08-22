@@ -1,8 +1,6 @@
 # Lowcar Devices
 Devices that work are supported by the lowcar protocol. This section contains an assortment of physical devices and "virtual" devices, along with their parameters and a description of each device
 
-**WORK IN PROGRESS**
-
 # Physical Devices
 These devices are part of the students toolkit. I would recommend playing around with them when you get the chance. Not only is good to "visualize" the parameters, it's also really fun :)
 
