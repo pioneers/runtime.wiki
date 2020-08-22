@@ -220,6 +220,42 @@ This virtual device acts low a lowcar device with a few parameters. The three ou
 
 
 ## **GeneralTestDevice**
+
+| Name            | type  | Readble | Writeable |
+|-----------------|-------|---------|-----------|
+| INCREASING_ODD  | INT   | 1       | 0         |
+| DECREASING_ODD  | INT   | 1       | 0         |
+| INCREASING_EVEN | INT   | 1       | 0         |
+| DECREASING_EVEN | INT   | 1       | 0         |
+| INCREASING_FLIP | INT   | 1       | 0         |
+| ALWAYS_LEET     | INT   | 1       | 0         |
+| DOUBLING        | FLOAT | 1       | 0         |
+| DOUBLING_NEG    | FLOAT | 1       | 0         |
+| HALFING         | FLOAT | 1       | 0         |
+| HALFING_NEG     | FLOAT | 1       | 0         |
+| EXP_ONE_PT_ONE  | FLOAT | 1       | 0         |
+| EXP_ONE_PT_TWO  | FLOAT | 1       | 0         |
+| ALWAYS_PI       | FLOAT | 1       | 0         |
+| FLIP_FLOP       | FLOAT | 1       | 0         |
+| ALWAYS_TRUE     | BOOL  | 1       | 1         |
+| ALWAYS_FALSE    | INT   | 1       | 1         |
+| RED_INT         | INT   | 1       | 1         |
+| ORANGE_INT      | INT   | 1       | 1         |
+| GREEN_INT       | INT   | 1       | 1         |
+| BLUE_INT        | INT   | 1       | 1         |
+| PURPLE_INT      | FLOAT | 1       | 1         |
+| RED_FLOAT       | FLOAT | 1       | 1         |
+| ORANGE_FLOAT    | FLOAT | 1       | 1         |
+| GREEN_FLOAT     | FLOAT | 1       | 1         |
+| BLUE_FLOAT      | FLOAT | 1       | 1         |
+| PURPLE_FLOAT    | FLOAT | 1       | 1         |
+| RED_BOOL        | FLOAT | 1       | 1         |
+| ORANGE_BOOL     | FLOAT | 1       | 1         |
+| GREEN_BOOL      | FLOAT | 1       | 1         |
+| BLUE_BOOL       | FLOAT | 1       | 1         |
+| PURPLE_BOOL     | FLOAT | 1       | 1         |
+| YELLOW_BOOL     | FLOAT | 1       | 1         |
+
 Exactly like a SimpleTestDevice but exercises all 32 parameters. Just like SimpleTestDevice it is an assortment of int, float, and bool values. The first 16 parameters are all read only and are changed upon each device action.
 
 The names of these parameters describe what exactly is changing on each device action. The other 16 are readable and writeable parameters that can be modified by student code or our tests. This virtual device is used across many of our dev handler test.
