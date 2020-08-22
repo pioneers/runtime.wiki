@@ -5,8 +5,10 @@ This `executor`'s jobs is to understand the student API and execute the student 
 ## Details
 
 ### Student API
-The student API is written in Cython, which is a static compiler for Python to C. It provides static typing and lets you easily call C functions within Python. You can read the documentation at https://cython.readthedocs.io/en/latest/index.html. The specification for the API functions can be read
-here https://pioneers.berkeley.edu/software/robot_api.html. 
+
+The student API is the set of all functions that the students have available to them to communicate with the robot. 
+
+The student API is written in Cython, which is a static compiler from Python to C. It provides static typing and lets you easily call C functions within Python. You can read the documentation at https://cython.readthedocs.io/en/latest/index.html. 
 
 In Cython, the `.pxd` files act as header files while `.pyx` files act as source files. In `runtime.pxd`, you will see many extern declarations to C files in Runtime. In `studentapi.pyx`, each API function converts the Python arguments into C arguments and calls the corresponding `shm_wrapper` C functions to access shared memory. The only exception is `Robot.run` and `Robot.is_running` which are purely Python and use the Python `threading` module to run a robot action asynchronously to the main thread. 
 
