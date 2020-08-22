@@ -11,18 +11,18 @@ These devices are part of the students toolkit. I would recommend playing around
 
 | Name     | type  | Readble | Writeable |
 |----------|-------|---------|-----------|
-| RUNTIME  | INT   | 1       |           |
-| SHEPHERD | FLOAT | 1       |           |
-| DAWN     | BOOL  | 1       |           |
-| DEVOPS   | INT   | 1       |           |
-| ATLAS    | FLOAT | 1       |           |
-| INFRA    | BOOL  | 1       |           |
-| SENS     | INT   |         | 1         |
-| PDB      | FLOAT |         | 1         |
-| MECH     | BOOL  |         | 1         |
-| CPR      | INT   |         | 1         |
-| EDU      | FLOAT |         | 1         |
-| EXEC     | BOOL  |         | 1         |
+| RUNTIME  | INT   | 1       | 0         |
+| SHEPHERD | FLOAT | 1       | 0         |
+| DAWN     | BOOL  | 1       | 0         |
+| DEVOPS   | INT   | 1       | 0         |
+| ATLAS    | FLOAT | 1       | 0         |
+| INFRA    | BOOL  | 1       | 0         |
+| SENS     | INT   | 0       | 1         |
+| PDB      | FLOAT | 0       | 1         |
+| MECH     | BOOL  | 0       | 1         |
+| CPR      | INT   | 0       | 1         |
+| EDU      | FLOAT | 0       | 1         |
+| EXEC     | BOOL  | 0       | 1         |
 | PIEF     | INT   | 1       | 1         |
 | FUNTIME  | FLOAT | 1       | 1         |
 | SHEEP    | BOOL  | 1       | 1         |
@@ -32,12 +32,26 @@ This thicc boi is as the name implies, a dummy device with no advanced functiona
 
 
 ## **LIMIT SWITCH**
+
+| Name    | type | Readble | Writeable |
+|---------|------|---------|-----------|
+| switch0 | BOOL | 1       | 0         |
+| switch1 | BOOL | 1       | 0         |
+| switch2 | BOOL | 1       | 0         |
+
 A limit switch is a device wired to three switches. These switches, SWITCH1, SWITCH2, and SWITCH3, each have a metal actuator attached to them. The original use of a limit switch is as the name implies, to limit an object from going past a certain endpoint. Unlike the original use, however, we allow students to dictate what action the robot should perform if the actuator was pressed against. Students also have free range to put the three switches wherever they please. 
 
 Each switch has a boolean, read-only value that changes depending on whether the actuator was pressed against. This value can be read from the pin that the corresponding limit switch is attached too.
 
 
 ## **LINE FOLLOWER**
+
+| Name   | type  | Readble | Writeable |
+|--------|-------|---------|-----------|
+| left   | FLOAT | 1       | 0         |
+| center | FLOAT | 1       | 0         |
+| rught  | FLOAT | 1       | 0         |
+
 A line follower is an active sensor that shines an infrared light down and reads the reflection of said infrared light. There are three sensors attached to the bottom of the limit switch to read the reflected light. Using the reflected light, the line follower can send how much light was reflected in three main areas relative to the infrared light: the left to it, the center, or middle, of it, and the right of it. The reflected light values are represented as floats with a range between 0 and 1, where 0 represents no light reflected and 1 represents all the infrared light being reflected. The device then takes that value from the sensor, and subtracts it from 1 to get the total amount of light reflected. 
 
 Each sensor returns a value and by getting the value from the pin associated with the sensor, the students can make calculated moves based on what the line follower is reading.
