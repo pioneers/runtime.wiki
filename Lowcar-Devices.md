@@ -7,7 +7,7 @@ These devices are part of the students toolkit. I would recommend playing around
 
 ## **Dummy Device**
 
-| Name     | type  | Readble | Writeable |
+| Name     | type  | Readable| Writeable |
 |----------|-------|---------|-----------|
 | RUNTIME  | INT   | 1       | 0         |
 | SHEPHERD | FLOAT | 1       | 0         |
@@ -31,7 +31,7 @@ This thicc boi is as the name implies, a dummy device with no advanced functiona
 
 ## **LIMIT SWITCH**
 
-| Name    | type | Readble | Writeable |
+| Name    | type | Readable| Writeable |
 |---------|------|---------|-----------|
 | switch0 | BOOL | 1       | 0         |
 | switch1 | BOOL | 1       | 0         |
@@ -44,7 +44,7 @@ Each switch has a boolean, read-only value that changes depending on whether the
 
 ## **LINE FOLLOWER**
 
-| Name   | type  | Readble | Writeable |
+| Name   | type  | Readable| Writeable |
 |--------|-------|---------|-----------|
 | left   | FLOAT | 1       | 0         |
 | center | FLOAT | 1       | 0         |
@@ -57,7 +57,7 @@ Each sensor returns a value and by getting the value from the pin associated wit
 
 ## **Battery Buzzer**
 
-| Name       | type  | Readble | Writeable |
+| Name       | type  | Readable| Writeable |
 |------------|-------|---------|-----------|
 | is_unsafe  | BOOL  | 1       | 0         |
 | calibrated | BOOL  | 1       | 0         |
@@ -89,7 +89,7 @@ Lastly, we have the v_batt parameter which is essentially just the v_cell3 param
 
 ## **Servo Controller**
 
-| Name   | type  | Readble | Writeable |
+| Name   | type  | Readable| Writeable |
 |--------|-------|---------|-----------|
 | servo0 | FLOAT | 1       | 1         |
 | servo1 | FLOAT | 1       | 1         |
@@ -101,7 +101,7 @@ Both servos, servo1 and servo2, serve as parameters to the servo controller and 
 
 ## **Polar Bear**
 
-| Name          | type  | Readble | Writeable |
+| Name          | type  | Readable| Writeable |
 |---------------|-------|---------|-----------|
 | duty_cycle    | FLOAT | 1       | 1         |
 | motor_current | FLOAT | 1       | 0         |
@@ -130,7 +130,7 @@ When the sensor is too close to an object, the IR sensor kicks in to notify the 
 
 
 ## **KoalaBear**
-| Name          | type  | Readble | Writeable |
+| Name          | type  | Readable| Writeable |
 |---------------|-------|---------|-----------|
 | duty_cycle_a  | FLOAT | 1       | 1         |
 | deadband_a    | FLOAT | 1       | 1         |
@@ -168,7 +168,7 @@ These devices exist for testing purposes and mimic physical lowcar devices. They
 
 ## **TimeTestDevice**
 
-| Name      | type | Readble | Writeable |
+| Name      | type | Readable| Writeable |
 |-----------|------|---------|-----------|
 | GET_TIME  | BOOL | 1       | 1         |
 | TIMESTAMP | INT  | 1       | 0         |
@@ -180,7 +180,7 @@ This device has two parameters, get_time, a bool value which sets of the change 
 
 ## **UnstableTestDevice**
 
-| Name        | type | Readble | Writeable |
+| Name        | type | Readable| Writeable |
 |-------------|------|---------|-----------|
 | NUM_ACTIONS | INT  | 1       | 0         |
 
@@ -193,7 +193,7 @@ The only parameter in this virtual devuce is the NUM_ACTIONS param which is esse
 
 **NO PARAMETERS**
 
-A device that does nothing. It just sleeps. Still more active than me in history classes sooooo :p
+A device that does literally nothing. It just sleeps. Still more active than me in any history classes sooooo :p
 
 In all seriousness this is just to make sure that a device that doesn't send back an ACK also doesn't get connected to shared memory.
 
@@ -207,7 +207,7 @@ This device continuosly sends random bytes. It does include the delimiter, 0x00,
 
 ## **SimpleTestDevice**
 
-| Name       | type  | Readble | Writeable |
+| Name       | type  | Readable| Writeable |
 |------------|-------|---------|-----------|
 | INCREASING | INT   | 1       | 0         |
 | DOUBLING   | FLOAT | 1       | 0         |
@@ -219,7 +219,7 @@ This virtual device acts low a lowcar device with a few parameters. The three ou
 
 ## **GeneralTestDevice**
 
-| Name            | type  | Readble | Writeable |
+| Name            | type  | Readable| Writeable |
 |-----------------|-------|---------|-----------|
 | INCREASING_ODD  | INT   | 1       | 0         |
 | DECREASING_ODD  | INT   | 1       | 0         |
@@ -241,19 +241,19 @@ This virtual device acts low a lowcar device with a few parameters. The three ou
 | ORANGE_INT      | INT   | 1       | 1         |
 | GREEN_INT       | INT   | 1       | 1         |
 | BLUE_INT        | INT   | 1       | 1         |
-| PURPLE_INT      | FLOAT | 1       | 1         |
+| PURPLE_INT      | INT   | 1       | 1         |
 | RED_FLOAT       | FLOAT | 1       | 1         |
 | ORANGE_FLOAT    | FLOAT | 1       | 1         |
 | GREEN_FLOAT     | FLOAT | 1       | 1         |
 | BLUE_FLOAT      | FLOAT | 1       | 1         |
 | PURPLE_FLOAT    | FLOAT | 1       | 1         |
 | RED_BOOL        | FLOAT | 1       | 1         |
-| ORANGE_BOOL     | FLOAT | 1       | 1         |
-| GREEN_BOOL      | FLOAT | 1       | 1         |
-| BLUE_BOOL       | FLOAT | 1       | 1         |
-| PURPLE_BOOL     | FLOAT | 1       | 1         |
-| YELLOW_BOOL     | FLOAT | 1       | 1         |
+| ORANGE_BOOL     | BOOL  | 1       | 1         |
+| GREEN_BOOL      | BOOL  | 1       | 1         |
+| BLUE_BOOL       | BOOL  | 1       | 1         |
+| PURPLE_BOOL     | BOOL  | 1       | 1         |
+| YELLOW_BOOL     | BOOL  | 1       | 1         |
 
 Exactly like a SimpleTestDevice but exercises all 32 parameters. Just like SimpleTestDevice it is an assortment of int, float, and bool values. The first 16 parameters are all read only and are changed upon each device action.
 
-The names of these parameters describe what exactly is changing on each device action. The other 16 are readable and writeable parameters that can be modified by student code or our tests. This virtual device is used across many of our dev handler test.
+The names of the 16 read-only parameters describe what exactly is changing on each device action. The other 16 parameters are different types that the tests can write to and read from. This virtual device is used across many of our dev handler test.
