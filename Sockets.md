@@ -1,6 +1,23 @@
 NOTE: A substantial amount of thought went into the writing of this page, as sockets are one of the most important networking concepts used in Runtime, but there are also a lot of subtle details to cover and is very complex. This page was therefore written in a very specific way, and intended to be read from top to bottom. Unlike many of the other pages in this Wiki which were intended to be used as references, this page was purposefully written to read more like a textbook, slowly introducing more topics and vocabulary in a (hopefully) cohesive way.
 
-# What are Sockets?
+### Contents
+
+* [What are Sockets](#1)
+* [Types of Sockets](#2)
+    * [TCP](#3)
+    * [UDP](#4)
+    * [Unix Domain Sockets](#5)
+* [Additional Comments on Sockets](#6)
+    * [EOF Conditions](#7)
+    * [`struct sockaddr`](#8)
+    * [TCP vs. UDP](#9)
+* [Functions Used When Working With Sockets](#10)
+    * [`socket`](#11), [`bind`](#12), [`connect`](#13), [`accept`](#14), [`listen`](#15), [`sendto`](#16), [`recvfrom`](#17), [`ip_addr` & `inet_ntoa`](#18), [`htonl` & `htons`](#19)
+* [Lifetime of a Communication Pathway](#20)
+* [Use in Runtime](#21)
+* [Additional Resources](#22)
+
+# What are Sockets? <a name="1"> </a>
 
 Sockets are a very general way for two (or more, depending on the type of socket) endpoints (code that generates or consumes data) to communicate with each other in both directions (as opposed to [pipes](https://github.com/pioneers/c-runtime/wiki/Pipes-and-FIFOs), which are historically one-directional). We say "very general" because these two connections could be between endpoints within the same process, between endpoints on different processes on the same machine, or between endpoints on different processes on different machines (that are connected over some network, such as your local Wifi network or the Internet).
 
@@ -8,11 +25,11 @@ Generally, how sockets work is that each endpoint creates an object known as a _
 
 A socket is written to / read from an object known as a _socket descriptor_, which for all intents and purposes is the same as a file descriptor that you can write to and read from.
 
-# Types of Sockets
+# Types of Sockets <a name="2"> </a>
 
 There are three "domains" of communication that sockets can be used with: TCP, UDP, and Unix Domain Sockets (or just Unix sockets). We now do a deep-dive into these three domains, which differ in substantial ways.
 
-## TCP (Transmission Control Protocol)
+## TCP (Transmission Control Protocol) <a name="3"> </a>
 
 As the name suggests, TCP is a protocol that controls/governs how some data is transmitted between two endpoints on a network. For a TCP-compliant connection (or just a "TCP connection"), there are exactly two endpoints which can send and receive messages from each other; we say that TCP is a _connection-oriented protocol_ because messages cannot be transmitted using TCP if there does not exist a connection between two endpoints. The protocol guarantees that the data is transmitted reliably between the two endpoints, i.e. when the sender sends some data, the receiver will receive that data in the same order that it was sent, and that the receiver will not receive duplicate data. We say that TCP is a _reliable protocol_.
 
@@ -24,7 +41,7 @@ When a socket is going to be used to make a TCP connection, it is declared as a 
 
 Recall that the sockets API is meant to be used between any two endpoints; the endpoints could be within the same process, in different processes on the same machine, or on different machines. The way this is accomplished is with this IPv4 (sometimes abbreviated as just IP) address. On a local network, all of the machines can be accessed by the special IP address `192.168.0.*`. For example, all of the devices connected to your Wi-Fi network at home (which is a local network), are all assigned IP addresses that are `192.168.0.*`. Publicly, on the internet, every device connected to the internet also has another IP address. In PiE, since the computers running Shepherd, Dawn, and Runtime (the Raspberry Pis) are all connected to the same local network, we use `192.168.0.*` to communicate with Shepherd and Dawn in production. However, for endpoints on the same machine, there is another special IP address: `127.0.0.1` (a.k.a. "localhost" or "loopback address") which always points back to the device a process is running on. On my laptop, `127.0.0.1` points to my laptop; on your laptop, `127.0.0.1` points to your laptop, etc. This is how we test Runtime (and, generally, how processes on the same machine can communicate with each other through the sockets API). By telling `net_handler` to send all of its output to various ports on the `127.0.0.1` address, we can capture all of its output locally on the Raspberry Pi without needing to connect the real Shepherd or the real Dawn over a network to the Raspberry Pi.
 
-## UDP (User Datagram Protocol)
+## UDP (User Datagram Protocol) <a name="4"> </a>
 
 UDP is another protocol that governs/controls the transmission of data into and out of an endpoint on a network. UDP is an _unreliable_, _connectionless_ protocol (as opposed to TCP, which is reliable and connection-oriented). Let's explore what this means.
 
@@ -32,7 +49,7 @@ With TCP, a concrete connection exists between two endpoints; data sent out from
 
 Another consequence of there being no notion of a "connection" between the sender and the intended receiver is that multiple senders can exist for the same intended receiver. There is nothing wrong with having two endpoints both sending messages to a third endpoint.
 
-Lastly, UDP is **not** a stream-based protocol, like TCP is. Rather, UDP is a **datagram-based** protocol—hence the name. A datagram is a "packet" or "container" that stores the contents of one message. Each time the sender sends data to the intended receiver, it calls a function. Each time that function is called, the data that it was called with is packaged into a datagram and sent out onto the network to the intended receiver. So, while UDP is unreliable, it is the whole packets (messages) themselves that is unreliable, not the messages. If a packet arrives at the intended receiver, it is guaranteed to arrive whole and uncorrupted. However, it is not guaranteed that a packet sent from a sender will arrive at the intended receiver successfully, or that packets sent from the sender will arrive at the intended receiver in the same order that they were sent, or that packets will not be duplicated on their way to the intended receiver.
+Lastly, UDP is **not** a stream-based protocol, like TCP is. Rather, UDP is a **datagram-based** protocol—hence the name. A datagram is a "packet" or "container" that stores the contents of one message. Each time the sender sends data to the intended receiver, it calls a function. Each time that function is called, the data that it was called with is packaged into a datagram and sent out onto the network to the intended receiver. So, while UDP is unreliable, it is the whole packets (messages) themselves that is unreliable, not the messages' contents that is unreliable. If a packet arrives at the intended receiver, it is guaranteed to arrive whole and uncorrupted. However, it is not guaranteed that a packet sent from a sender will arrive at the intended receiver successfully, or that packets sent from the sender will arrive at the intended receiver in the same order that they were sent, or that packets will not be duplicated on their way to the intended receiver.
 
 A consequence of UDP using datagrams to transmit messages instead of a byte-stream like TCP is that messages sent using UDP are message delimited—each datagram corresponds to one message, and the receiver knows when one message ends and the next begins. This means that we do not need to worry about sending the length of the message along with the message itself, or coming up with some sequence of bytes that both endpoints agree on will represent one message ending and another one starting.
 
@@ -40,7 +57,7 @@ When a socket is going to be used for transmitting or receiving messages using U
 
 The same special IP addresses described in the "TCP" section apply to UDP socket addresses as well: `192.168.0.*` is used for communicating between machines on the same local network, and `127.0.0.1` is used for communicating between endpoints on the local machine. A point to note: a UDP socket and a TCP socket that are bound to the same address and the same port is allowed, and refer to two completely separate objects from the operating system's point of view. In other words, a program can open up a stream socket and bind it to `127.0.0.1:8000` (port 8000 on my machine) and the operating system will know to send incoming TCP messages on port 8000 to this socket. That same program can open up a datagram socket and bind it to `127.0.0.1:8000` (the exact same port and address on my machine) and the operating system will know to send incoming UDP datagrams on port 8000 to this socket. Incoming messages on one port do not effect incoming messages on the other port.
 
-## Unix Domain Sockets
+## Unix Domain Sockets <a name="5"> </a>
 
 The most important thing to know about Unix domain sockets is that they **cannot be used between processes on different machines**. They are kind of like a cross between a [pipe](https://github.com/pioneers/runtime/wiki/Pipes-and-FIFOs) and a socket.
 
@@ -60,9 +77,9 @@ For Unix domain sockets, it is not necessary for clients to bind to an existing 
 
 If a Unix domain socket is created and then bound without a specific file path name of the socket, it is what's known as an **abstract socket**. The operating system essentially chooses some internal name for the abstract socket that the user does not need to know and that is unique. What the abstract socket allows us to do is for arbitrary programs to bring up Unix sockets and use them to send data to a server that is bound to a well-known address, and since the assigned socket names for the abstract sockets are guaranteed to be unique, the server knows where to send the incoming data on the server back to (i.e. the server can identify which client sent data to the server).
 
-# Additional Comments On All Sockets
+# Additional Comments On All Sockets <a name="6"> </a>
 
-## EOF Condition
+## EOF Condition <a name="7"> </a>
 
 For TCP and Unix Domain stream-based sockets, when one end of a connection is closed, any attempt to read data from the side that is not closed will return an EOF (end-of-file) character (assuming that the side that is still open has processed all prior incoming data from the side that just closed). This lets the receiver know that the other end has closed, and should therefore start cleanup or termination operations.
 
@@ -70,7 +87,7 @@ However, since UDP and Unix Domain datagram-based sockets are connectionless, cl
 
 One last thing to note: on stream-based sockets, an EOF is given by a call to `read` that returns 0. Recall that `read` returns the number of bytes read from the given file descriptor, and under normal circumstances, a `read` will block if there is nothing to read from the file descriptor. So, `read` returning with a value of 0 indicates that something abnormal happened to the connection. The confusing thing is that for datagram-based sockets, since EOF does not make sense, it is actually possible for `read` to return under normal conditions with a value of 0; that just means that the socket received a datagram, and that datagram contained no information (zero bytes). 
 
-## `struct sockaddr`
+## `struct sockaddr` <a name="8"> </a>
 
 This structure is, as the name suggests, used to hold socket addresses. You can imagine that IP addresses/port combinations that identify a TCP or UDP socket (ex. `192.168.0.24:6101`) looks very different from the pathname addresses of Unix domain sockets (ex. `foo.sock`). In order for the socket API to be as general as possible, many of the functions that are used when working with sockets take pointers to `struct sockaddr`, which is just a general type that specific structures that hold specific types of addresses can be cast to in the call to the function that requires a `struct sockaddr` structure in its arguments. Now let's look at the two most important specific address structures:
 
@@ -96,7 +113,7 @@ struct sockaddr_un {
 ```
 For abstract sockets, the `sun_path[]` value is left untouched after the `struct sockaddr_un` variable is created.
 
-## TCP vs. UDP
+## TCP vs. UDP <a name="9"> </a>
 
 The differences between TCP and UDP are substantial. TCP is a connection-oriented, reliable, stream-based protocol; UDP is a node-oriented, unreliable, datagram-based protocol. Under what circumstances would you prefer one over the other?
 
@@ -104,11 +121,11 @@ Well, when you need reliability, you will need to use TCP. That's just a given. 
 
 When you need speed and dropping a few packets here and there is acceptable, you can't beat UDP. Since TCP needs to guarantee reliability, there is a lot metadata that goes into sending TCP messages between two endpoints which slow down the communication considerably, especially when network congestion is high.
 
-# Functions Used When Working With Sockets
+# Functions Used When Working With Sockets <a name="10"> </a>
 
 The socket API is complex and has a lot of subtleties. Some of the below functions will be explained in great detail, others more briefly; some of the functions are used for all sockets, some only for certain types of sockets. Or, they will be used in different ways depending on the type of socket.
 
-## The `socket()` Function
+## The `socket()` Function <a name="11"> </a>
 
 The `socket` function has the following definition:
 ```
@@ -116,7 +133,7 @@ int socket(int domain, int type, int protocol);
 ```
 This function creates a socket with the given parameters and returns the socket descriptor for the newly created socket to the caller. The first argument specifies which domain the socket will use to communicate; `AF_UNIX` for Unix Domain sockets, and `AF_INET` for both TCP and UDP sockets that use IPv4 addresses. The second argument specifies the type of communication the socket will use; `SOCK_STREAM` for stream-based communication, and `SOCK_DGRAM` for datagram-based communication. The third argument specifies the protocol to use (TCP, UDP, SCTP, etc.) but in most cases (and certainly in Runtime's use cases), given the `domain` and `type` values, the protocol can be determined (for example `AF_INET` and `SOCK_STREAM` implies the TCP protocol), in which case the `protocol` argument is just going to be 0.
 
-## The `bind()` Function
+## The `bind()` Function <a name="12"> </a>
 
 The `bind` function has the following definition:
 ```
@@ -138,7 +155,7 @@ Since UDP is a connectionless protocol, the concept of a "server" and "client" a
 
 To create a normal Unix domain socket and bind it to a pathname, specify a pathname when filling out the `struct sockaddr_un`. To create an abstract Unix domain socket (which does not have a pathname), simply create the `struct sockaddr_un`, specify the socket address family as `AF_UNIX`, and do not enter the pathname.
 
-## The `connect()` Function
+## The `connect()` Function <a name="13"> </a>
 
 The `connect` function has the following definition:
 ```
@@ -148,7 +165,7 @@ This function is only for use with stream-based sockets (i.e. TCP sockets and Un
 
 **This function is blocking**, and only returns once the specified address and port on the server side accepts the connection request. When this function returns, a connection has been made between the specified socket and a socket on the file descriptor, which the client can now use to communicate with the server.
 
-## The `accept()` Function
+## The `accept()` Function <a name="14"> </a>
 
 The `accept` function has the following definition:
 ```
@@ -160,7 +177,7 @@ The return value of this function is also not the same as any of the functions w
 
 **This function blocks**, and only returns when there is at least one incoming connection request on the listening socket's file descriptor provided in the first argument.
 
-## The `listen()` Function
+## The `listen()` Function <a name="15"> </a>
 
 The `listen` function has the following definition:
 ```
@@ -170,7 +187,7 @@ This function is only for use with stream-based sockets (i.e. TCP sockets and Un
 
 This function does not block; it merely sets the specified socket into listening mode and does not do any waiting for incoming connection requests from clients (that is all done by calls to `accept()`).
 
-## The `sendto()` Function
+## The `sendto()` Function <a name="16"> </a>
 
 The `sendto` function has the following definition:
 ```
@@ -178,7 +195,7 @@ ssize_t sendto(int socket, const void *message, size_t length, int flags, const 
 ```
 This function, though technically usable by all sockets, is only really used for sockets communicating with datagram-based protocols (i.e. UDP sockets and Unix datagram-based sockets). It is used by a datagram-based socket that wishes to send some data to a destination datagram-based socket. The first argument is the socket descriptor that the endpoint sending the data will use. The second argument is a pointer to the data to be sent (this is often a stream of bytes, like an array of `uint8_t`). The third argument is the number of bytes to send. The fourth argument is, for our purposes, always 0 (no special options or flags for sending). The fifth argument is a previously filled-out `struct sockaddr_in` or `struct sockaddr_un` specifying the address of the destination. And the sixth argument is the size of the destination address structure (so either `sizeof(struct sockaddr_in)` or` sizeof(struct sockaddr_un)`).
 
-## The `recvfrom()` Function
+## The `recvfrom()` Function <a name="17"> </a>
 
 The `recvfrom` function has the following definition:
 ```
@@ -186,7 +203,7 @@ ssize_t recvfrom(int socket, void *restrict buffer, size_t length, int flags, st
 ```
 This function, like `sendto()`, is technically usable by all sockets, but is only really used for sockets communicating with datagram-based protocols (i.e. UDP sockets and Unix datagram-based sockets). It is used by a datagram-based socket to receive a message from some sender. The first argument is the socket descriptor of the socket receiving the message. The second argument is a pointer to a location into which the incoming message will be copied. The third argument is the number of bytes available at the location pointed to by the second argument (effectively, the size, in bytes, of the longest message that we are expecting to receive). The fourth argument is, for our purposes, always 0 (no special options or flags for receiving). The fifth argument is a pointer to a `struct sockaddr_in` or `struct sockaddr_un` into which the address of the sender will be copied into when this function returns (this argument can be `NULL` if this information is not desired). And the sixth argument is a pointer to a variable that is equal to the size of the address specified in the fifth argument.
 
-## The `ip_addr()` and `inet_ntoa()` Functions
+## The `ip_addr()` and `inet_ntoa()` Functions <a name="18"> </a>
 
 The `ip_addr()` and `inet_ntoa()` functions have the following definitions:
 ```
@@ -195,7 +212,7 @@ char *inet_ntoa(struct in_addr in);
 ```
 These two functions are useful for converting IP addresses between the human-readable string form (ex. the string `"192.168.0.24:6101"`, specifying port 6101 at the address 192.168.0.24) and the form that is used to represent IP addresses internally in the `struct sockaddr_in` address structure. `inet_addr()` converts from the string to the internal representation (and is usually used to set the `sin_addr` field of `struct sockaddr_in`). `inet_ntoa()` converts from the internal representation to the string (and is usually used to print out IP addresses in a human-readable way).
 
-## The `htons` and `htonl` Functions
+## The `htons` and `htonl` Functions <a name="19"> </a>
 
 The `htons` and `htonl` functions have the following definitions:
 ```
@@ -207,7 +224,7 @@ These two functions convert integers (either `uint32_t` for `htonl()` or `uint16
 * `htons`: "Host TO Network, Shorts"
 The reason these functions are necessary is because different machines have different ways of representing data; machines can be either big-endian or little-endian (we won't explain this here, you can read more about this but the point is they are incompatible ways of representing data). But, since a connection could exist between a machine that is big-endian and a machine that is little-endian, there needed to be a standard for how to represent data on the network. Otherwise, one machine would send a stream of bytes to the other machine and it would interpret those bytes incorrectly. It was settled that data would be represented in big-endian over the network. These functions, then, do absolutely nothing on big-endian machines, but reverse the order of the bytes on little-endian machines to make the number big-endian instead. They are used for converting the address and port numbers when filling in `struct sockaddr_in` variables.
 
-# Lifetime Of A Communication Pathway (Concrete)
+# Lifetime Of A Communication Pathway (Concrete) <a name="20"> </a>
 
 Now that we have an understanding the various types of sockets and the functions used to work with them, we will step through the process of establishing a communication pathway between two endpoints, for both the stream-based sockets and the datagram-based sockets.
 
@@ -235,7 +252,7 @@ Now that we have an understanding the various types of sockets and the functions
 | `recvfrom()` | Receive incoming data from client; obtain client address         | `sendto()`   | Write data to server; specify server address |
 | `sendto()`   | Write data to client; specify address obtained from `recvfrom()` | `recvfrom()` | Receive incoming data from server            |
 
-# Use in Runtime
+# Use in Runtime <a name="21"> </a>
 
 Sockets are used pretty much everywhere in Runtime. The following briefly touches on where sockets are used; for more information on the details, please visit their respective wiki pages.
 
@@ -255,7 +272,7 @@ As mentioned above, `executor` uses a Unix Domain datagram-based socket that con
 
 `dev_handler_client` needs to mimic `lowcar` devices connecting and disconnecting from Runtime. Since `lowcar` devices communicate via serial ports, which are essentially just raw byte streams, `dev_handler_client` uses Unix Domain streams-based sockets to "trick" `dev_handler` into thinking that it's talking with real Arduino devices.
 
-# Additional Resources
+# Additional Resources <a name="22"> </a>
 
 * [TCP connection establishment under-the-hood](https://afteracademy.com/blog/what-is-a-tcp-3-way-handshake-process)
 * [Short but technical discussion of UDP](https://erg.abdn.ac.uk/users/gorry/course/inet-pages/udp.html)
