@@ -1,6 +1,6 @@
 # Executor
 
-This `executor`'s jobs is to understand the student API and execute the student code using the corresponding Runtime functions. This process is probably the most delicate as it has to accommodate any type of student code. 
+This `executor`'s jobs is to understand the student API and execute the student code using the corresponding Runtime functions. This process is probably the most delicate and had the most design changes as it has to accommodate any type of student code. 
 
 ## Details
 
