@@ -10,6 +10,8 @@ FIFO (short for "First-In-First-Out") pipes are similar to pipes but differ in s
 
 Generally, pipes are not two-way streets, i.e. you cannot create one pipe and expect to write into the read end and read what you wrote out of the write end; they just aren't built that way. Some recent versions of Linux have added two-way pipes, but this is still a relatively new development and not standardized. If you really need two-way communication, see [sockets](https://github.com/pioneers/c-runtime/wiki/Sockets).
 
+By default, when a process opens a FIFO pipe, it opens it in what's called "blocking" mode. This means that a reader and a writer must exist for that FIFO before the call to `open` returns. To override this behavior and cause a FIFO to be opened with no read end, the `O_NONBLOCK` option must be specified for the pipe when it is opened.
+
 It is an error to try to write to a pipe with no read end. The `write()` call will generate the signal `SIGPIPE`, which, if not caught, will cause the program to terminate.
 
 When both read end and write end are open for a pipe (or at least one write end is open for a FIFO), calling the `read()` function on the read end(s) will block until something is available on the pipe to read (as a result of the write end(s) writing something to the pipe). This behavior can be disabled by opening with the `O_NONBLOCK` flag (for a FIFO) or by calling `fcntl` to manually set the `O_NONBLOCK` option (for a pipe). This will cause `read` in the above scenario not to block but to return immediately with an error status (`EAGAIN` or `EWOUDLBLOCK`) which indicate that the `read` would have blocked had the `O_NONBLOCK` flag not been set.
