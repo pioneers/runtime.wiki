@@ -6,6 +6,11 @@ This wiki page won't go into detail on each term used in our Travis config. For 
 
 ## Jobs
 
-We currently run 3 jobs, `format`, `test`, and `push`. `format` will check that your code matches our style guide using our `runtime format` script which uses `clang-format` underneath. `test` will check that your code passes all of our integration tests by running our `runtime test` script in a fresh Docker container. `push` will build a new multi-architecture Docker image from the given code. To do this, it needs to install the newest version of Docker in the Travis VM first.
+We currently run 3 jobs, `format`, `test`, and `push`. 
+
+- `format` will check that your code matches our style guide using our `runtime format` script which uses `clang-format` underneath
+
+- `test` will check that your code passes all of our integration tests by running our `runtime test` script in a fresh Docker container
+- `push` will build a new multi-architecture Docker image from the given code. To do this, it needs to install the newest version of Docker in the Travis VM first
 
 When a PR is made/modified, only `format` and `test` are run. When a PR is merged into `master`, all jobs are run.
