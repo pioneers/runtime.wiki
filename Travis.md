@@ -2,7 +2,7 @@ Travis is a build tool we use to ensure our code is still working when we make a
 
 Additionally, when we actually merge PRs into `master`, Travis will also automatically build a new Docker image and push it to our Docker repo. This is often called Continuous Deployment (CD) in industry.
 
-This wiki page won't go into detail on each term used in our Travis config. For that, you should read their [documentation](https://docs.travis-ci.com/).
+This wiki page won't go into detail on each config term used in our Travis config. For that, you should read their [documentation](https://docs.travis-ci.com/). A lot of the scripts also require knowledge of Docker which can be learned by reading `docker/README.md`.
 
 ## Jobs
 
