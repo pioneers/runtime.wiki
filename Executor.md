@@ -2,6 +2,8 @@
 
 This `executor`'s jobs is to understand the student API and execute the student code using the corresponding Runtime functions. This process is probably the most delicate and had the most design changes as it has to accommodate any type of student code. 
 
+![Flow Chart](https://github.com/pioneers/runtime/blob/wiki_images/docs/Executor%20Flow%20Chart.png)
+
 ## Details
 
 This process will read the current `mode` from the `shm_wrapper_aux` which will be supplied by the `net_handler`. Then whenever the `mode` changes to `AUTO` or `TELEOP`, the `main` function will create a new subprocess to run the new mode, using `fork` and `run_mode`. If `mode` changes to `IDLE`, it will kill the previously running process using `kill_subprocess`. To avoid any robot safety concerns, we must also reset the robot parameters on `IDLE`, which is done with `reset_params`. The `main` function handling the mode changes will loop forever and is only cancellable by sending a SIGINT signal.
