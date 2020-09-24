@@ -1,6 +1,6 @@
 # Executor
 
-This `executor`'s jobs is to understand the student API and execute the student code using the corresponding Runtime functions. This process is probably the most delicate and had the most design changes as it has to accommodate any type of student code. 
+This `executor`'s jobs is to understand the student API and execute the student code using the corresponding Runtime functions. This process is probably the most delicate and had the most design changes as it has to accommodate any type of student code. To understand the executor properly, you need to first understand the [Python C API](https://github.com/pioneers/runtime/wiki/Python-C-API) and our [Student API](https://github.com/pioneers/runtime/wiki/Student-API).
 
 ![Flow Chart](https://github.com/pioneers/runtime/blob/wiki_images/docs/Executor%20Flow%20Chart.png)
 
