@@ -12,7 +12,12 @@ To actually have the student code call the student API functions, we need to ins
 
 Before the mode actually begins, we need to first send device subscription requests to the `dev_handler` to ensure that SHM is being updated with device data. To do this, we must parse the student code to see which devices and parameters they are using, then send the corresponding requests. These functions are in `studentapi.pyx`. Then in `executor_init`, we call `make_device_subs` from `studentapi.pyx`.
 
-`run_mode` will call the `<mode>_setup` and the `<mode>_main` Python functions using `run_py_function`. These functions will end up calling the Python C API located in `"Python.h"` to run the Python functions in the given student code, which is assumed to be in `studentcode.py`. More can be read about the Python C API at https://python.readthedocs.io/en/stable/c-api/index.html. 
+Finally, `run_mode` will call the `<mode>_setup` and the `<mode>_main` Python functions using `run_py_function`. These functions will end up calling the Python C API located in `"Python.h"` to run the Python functions in the given student code, which is assumed to be in `studentcode.py`. You will note that there are several error checks during the running of the Python function. We have to safeguard for 2 things: 
+
+1. If a Python exception occurred in the action thread but not the main thread, it won't interrupt the main thread's execution. Thus, we have an event set in the `Robot` class in `studentapi.pyx` whenever an action exception happens. We continuously check this event status in `run_py_function` to know if we need to prematurely end the Python function execution.
+2. If the run mode changes and so the current robot code stops execution, and additionally the main thread is in a `Robot.sleep` call, we need to specifically tell the main thread to interrupt its sleep. This is since the main Python code is run in the same thread as the C code in `executor.c` and so we have to kill the Python's sleep function, again by using an event in `Robot` that we set inside `run_py_function`.
+
+More can be read about the Python C API at [our wiki](https://github.com/pioneers/runtime/wiki/Python-C-API). 
 
 ## Challenges
 
