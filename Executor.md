@@ -10,7 +10,7 @@ This process will read the current `mode` from the `shm_wrapper_aux` which will 
 
 To actually have the student code call the student API functions, we need to insert the API functions into the student module's namespace. This is done in `executor_init` where the Python interpreter is initialized. The insertion is done by setting the student code's attributes `Robot` and `Gamepad` to the corresponding attributes in the student API. 
 
-Before the mode actually begins, we need to first send device subscription requests to the `dev_handler` to ensure that SHM is being updated with device data. To do this, we must parse the student code to see which devices and parameters they are using, then send the corresponding requests. These functions are in `code_parser.pyx` which is included in the `studentapi.pyx` namespace using the Cython `include` statement. Then in `executor_init`, we call `make_device_subs` from `code_parser.pyx`.
+Before the mode actually begins, we need to first send device subscription requests to the `dev_handler` to ensure that SHM is being updated with device data. To do this, we must parse the student code to see which devices and parameters they are using, then send the corresponding requests. These functions are in `studentapi.pyx`. Then in `executor_init`, we call `make_device_subs` from `studentapi.pyx`.
 
 `run_mode` will call the `<mode>_setup` and the `<mode>_main` Python functions using `run_py_function`. These functions will end up calling the Python C API located in `"Python.h"` to run the Python functions in the given student code, which is assumed to be in `studentcode.py`. More can be read about the Python C API at https://python.readthedocs.io/en/stable/c-api/index.html. 
 
