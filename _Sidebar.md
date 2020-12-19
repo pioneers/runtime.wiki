@@ -11,8 +11,8 @@
 - [Shared Memory Wrapper](https://github.com/pioneers/runtime/wiki/Shared-Memory-Wrapper)
 - [Logger](https://github.com/pioneers/runtime/wiki/Logger)
 - [Lowcar](https://github.com/pioneers/runtime/wiki/Lowcar)
-    - [Lowcar Devices](https://github.com/pioneers/runtime/wiki/Lowcar-Devices)
     - [Lowcar Protocol](https://github.com/pioneers/runtime/wiki/Lowcar-Protocol)
+    - [Lowcar Devices](https://github.com/pioneers/runtime/wiki/Lowcar-Devices)
 - [Test Framework](https://github.com/pioneers/runtime/wiki/Test-Framework)
 
 ### Tools/Libraries
