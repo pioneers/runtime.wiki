@@ -57,7 +57,7 @@ A one-time message sent by a lowcar device to dev handler, containing informatio
 
 |        |Device Type|Device Year|UID     |
 |-------:|----------:|----------:|-------:|
-|**Size**|One Byte   |One Byte   |10 Bytes|
+|**Size**|One Byte   |One Byte   |8 Bytes |
 
 * **Device Type**: A number indicating what type of device the speaker is (ex: `0x00` for LimitSwitch)
 * **Device Year**: A number indicating what PiE year the lowcar device is from <br>
