@@ -1,6 +1,6 @@
 ## Introduction
 
-Systemd is a set of tools on Linux used to configure the behavior of processes with regards to when they startup, what happens before/after they startup, what to do when they error, etc. This provides a robust backend for all processes in Runtime by allowing those processes to start in a specific order after the device boots up and handling any errors appropriately.
+Systemd is a set of tools on Linux used to configure the behavior of processes with regards to when they startup, what happens before/after they startup, what to do when they error, etc. This provides a robust backend for all processes in Runtime by allowing those processes to start in a specific order after the Raspberry Pi boots up and handling any errors appropriately.
 
 
 ## Unit Files
@@ -21,7 +21,7 @@ Here is a description for some of the settings. Check the links in [Additional R
 
 [Service]
 
-`Type=`The type of the service. This is set to type "oneshot" in order to change the behavior of "After" in the "Unit" section to only allow this process to start after all processes in the listed unit files finish.
+`Type=`The type of the service. The "oneshot" type is used for services that spawn and then very quickly exit, so they are reported as having succeeded after they run, even if they aren't currently running. This is used for `shm_start.service` and `shm_stop.service`. The type "simple" is used for common long-lived services that are not supposed to die under normal circumstances; this is used for the three main Runtime services.
 
 `User=`The user running the process. This matters for file permissions (e.g. only a specific user has permissions to read/write to a file).
 
