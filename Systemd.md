@@ -9,7 +9,7 @@ Each process is configured by its corresponding unit file. Unit files should be 
 
 Here is a description for some of the settings. Check the links in [Additional Resources](#additional-resources) for more settings.
 
-[Unit]
+### `[Unit]`
 
 `Description=`The description for the process being managed.
 
@@ -21,7 +21,7 @@ Here is a description for some of the settings. Check the links in [Additional R
 
 `OnFailure=`A list of unit files that run when this process fails. Failure is defined as an unclean exit code (non-zero exit code) or an unclean signal (any signal that isn't SIGHUP, SIGINT, SIGTERM, or SIGPIPE).
 
-[Service]
+### `[Service]`
 
 `Type=`The type of the service. The "oneshot" type is used for services that spawn and then very quickly exit, so they are reported as having succeeded after they run, even if they aren't currently running. This is used for `shm_start.service` and `shm_stop.service`. The type "simple" is used for common long-lived services that are not supposed to die under normal circumstances; this is used for the three main Runtime services.
 
@@ -35,7 +35,7 @@ Here is a description for some of the settings. Check the links in [Additional R
 
 `KillSignal=`The signal sent by systemd in order to forcibly terminate processes.
 
-[Install]
+### `[Install]`
 
 `WantedBy=`A list of unit files that "want" this process to start. Basically just set it to "multi-user.target" since it's unlikely this setting will be set to anything else. Effectively, it will cause this process to start on startup.
 
