@@ -17,6 +17,8 @@ Here is a description for some of the settings. Check the links in [Additional R
 
 `After=`A list of unit files that must be running before this process starts (i.e. this process must run after the processes in the listed unit files run). When combined with "Type=oneshot" in the "Service" section, this process can only start after the processes in the unit files complete.
 
+`Conflicts=`A list of unit files that *cannot* be run at the same time as the current one. Suppose `a.service` contains the line `Conflicts=b.service`. Then if `a.service` is running, then `b.service` must be inactive (it cannot be started), or if `a.service` is brought up, then `b.service` is shut down. Can be used to ensure that `b.service` doesn't run until `a.service` dies, when used in conjunction with `After=`.
+
 `OnFailure=`A list of unit files that run when this process fails. Failure is defined as an unclean exit code (non-zero exit code) or an unclean signal (any signal that isn't SIGHUP, SIGINT, SIGTERM, or SIGPIPE).
 
 [Service]
