@@ -85,6 +85,7 @@ int main() {
 }
 ```
 `log_in.c`
+```
 #include <stdio.h>
 #include <stdlib.h>
 #include "../pbc_gen/text.pb-c.h"
