@@ -15,6 +15,65 @@ There are a few reasons why we chose Google Protocol Buffers for our communicati
 
 Below is a tutorial on using the `protobuf-c` library and the protobufs that the proto compiler generates. An incomplete tutorial can be found on the [`protobuf-c` Github repo's Wiki](https://github.com/protobuf-c/protobuf-c/wiki), but these examples were what the original authors of Runtime used to learn how to use the library.
 
+## Running the Tutorial Code 
+
+The way to run these tests is to compile them into two separate executables, one for the `*_in.c` file and the other for the `*_out.c` file similar to the following command (using the `log_in.c` file as an example): `gcc runtime/net_handler/pbc_gen/*.c log_in.c -o log_in -L/usr/local/lib -lprotobuf-c`. You need to have installed the `protobuf-c` library and used it to have generated the C implementations of the proto files already; in the Runtime library, those are currently stored in the folder `runtime/net_handler/pbc_gen/`. To run the tests, run the `*_out` executable in the terminal, and pipe its output to the input of the `*_in` executable (again, using the `log_in` and `log_out` example, something like: `./log_out | ./log_in`. Basically, all the `*_out` program demonstrates how to pack data into the generated protobuf `struct` and writes it to `stdout`. The `*_in` program demonstrates how to read the protobuf (it reads it from `stdin`) and unpack its contents back into a generated protobuf `struct`, which it then prints to the program's `stdout`. By piping the output of the `*_out` program to the input of the `*_in` program, you can simulate the "communication" between the two endpoints.
+
+## Basic Example
+
+We start with the run mode proto, which has the following definition (`runtime/net_handler/protos/run_mode.proto`):
+```
+/*
+ * Defines a message for communicating the run mode
+ */
+
+syntax = "proto3";
+
+option optimize_for = LITE_RUNTIME;
+
+enum Mode {
+    IDLE = 0;
+    AUTO = 1;
+    TELEOP = 2;
+    ESTOP = 3;
+    CHALLENGE = 4;
+}
+
+message RunMode {
+    Mode mode = 1;
+}
+```
+The protobuf has only one field, named `mode`, and it has a value that is one of the four `enum`s listed in the definition (`IDLE`, `AUTO`, `TELEOP`, `ESTOP`, `CHALLENGE`). The following is code that initiates a new protobuf `struct` in C, sets a value for its `mode` field, packs it, and writes it to `stdout`:
+
+`runmode_out.c`
+```
+#include <stdio.h>
+#include <stdlib.h>
+#include "/runtime/net_handler/pbc_gen/run_mode.pb-c.h" // will need to change this accordingly
+
+int main() {
+    RunMode run_mode = RUN_MODE__INIT;  // Initialize the struct; RunMode is the name of the generated protobuf struct
+    void* buf;                          // Buffer to store serialized data
+    unsigned len;                       // Length of serialized data
+
+    // This sets the value of the run mode field; it is a member of the run_mode struct declared previously
+    // The value is of type MODE__AUTO; the first word is the name of the enum as defined in the proto file; the second word is the name of the enum
+    run_mode.mode = MODE__AUTO;
+
+    // 
+    len = run_mode__get_packed_size(&run_mode);
+
+    buf = malloc(len);
+    run_mode__pack(&run_mode, buf);
+
+    fprintf(stderr, "Writing %d serialized bytes\n", len);  // See the length of message
+    fwrite(buf, len, 1, stdout);                            // Write to stdout to allow direct command line piping
+
+    free(buf);  // Free the allocated serialized buffer
+    return 0;
+}
+```
+
 `runmode_in.c`
 
 ```
@@ -58,32 +117,7 @@ int main() {
     return 0;
 }
 ```
-`runmode_out.c`
-```
-#include <stdio.h>
-#include <stdlib.h>
-#include "../pbc_gen/run_mode.pb-c.h"
 
-int main() {
-    RunMode run_mode = RUN_MODE__INIT;  //iniitialize hooray
-    void* buf;                          // Buffer to store serialized data
-    unsigned len;                       // Length of serialized data
-
-    //put some data
-    run_mode.mode = MODE__AUTO;
-
-    len = run_mode__get_packed_size(&run_mode);
-
-    buf = malloc(len);
-    run_mode__pack(&run_mode, buf);
-
-    fprintf(stderr, "Writing %d serialized bytes\n", len);  // See the length of message
-    fwrite(buf, len, 1, stdout);                            // Write to stdout to allow direct command line piping
-
-    free(buf);  // Free the allocated serialized buffer
-    return 0;
-}
-```
 `log_in.c`
 ```
 #include <stdio.h>
