@@ -19,7 +19,7 @@ Below is a tutorial on using the `protobuf-c` library and the protobufs that the
 
 The way to run these tests is to compile them into two separate executables, one for the `*_in.c` file and the other for the `*_out.c` file similar to the following command (using the `log_in.c` file as an example): `gcc runtime/net_handler/pbc_gen/*.c log_in.c -o log_in -L/usr/local/lib -lprotobuf-c`. You need to have installed the `protobuf-c` library and used it to have generated the C implementations of the proto files already; in the Runtime library, those are currently stored in the folder `runtime/net_handler/pbc_gen/`. To run the tests, run the `*_out` executable in the terminal, and pipe its output to the input of the `*_in` executable (again, using the `log_in` and `log_out` example, something like: `./log_out | ./log_in`. Basically, all the `*_out` program demonstrates how to pack data into the generated protobuf `struct` and writes it to `stdout`. The `*_in` program demonstrates how to read the protobuf (it reads it from `stdin`) and unpack its contents back into a generated protobuf `struct`, which it then prints to the program's `stdout`. By piping the output of the `*_out` program to the input of the `*_in` program, you can simulate the "communication" between the two endpoints.
 
-## Basic Example
+## Example #1
 
 We start with the run mode proto, which has the following definition (`runtime/net_handler/protos/run_mode.proto`):
 ```
@@ -60,32 +60,41 @@ int main() {
     // The value is of type MODE__AUTO; the first word is the name of the enum as defined in the proto file; the second word is the name of the enum
     run_mode.mode = MODE__AUTO;
 
-    // 
+    // This function (with the name of the proto replaced in the front for the proto in question; in this case it's run_mode) calculates the size of the
+    // packed protobuf struct, which is the size of memory needed to allocate
     len = run_mode__get_packed_size(&run_mode);
 
+    // This allocates the buffer for the protobuf
     buf = malloc(len);
+
+    // This function packs the filled-in protobuf struct into the buffer. The contents of buf is now ready to send
     run_mode__pack(&run_mode, buf);
 
+    // This prints out the number of bytes that will be sent
     fprintf(stderr, "Writing %d serialized bytes\n", len);  // See the length of message
-    fwrite(buf, len, 1, stdout);                            // Write to stdout to allow direct command line piping
+    fwrite(buf, len, 1, stdout);                            // This writes the contents of buf to stdout
 
     free(buf);  // Free the allocated serialized buffer
     return 0;
 }
 ```
 
+The following code reads from `stdin`, unpacks it, and prints out its contents to `stdout`:
+
+
 `runmode_in.c`
 
 ```
 #include <stdio.h>
 #include <stdlib.h>
-#include "../pbc_gen/run_mode.pb-c.h"
-#define MAX_MSG_SIZE 1024
+#include "runtime/net_handler/pbc_gen/run_mode.pb-c.h" // will need to change this accordingly
+#define MAX_MSG_SIZE 1024 // You don't know how big the incoming message will be, so define a size for the buffer larger than any possible message
 
-static size_t read_buffer(unsigned max_length, uint8_t* out) {
+// This function reads data from `stdin` into the provided buffer until there is no more data to read
+static size_t read_buffer(unsigned max_length, uint8_t* buf) {
     size_t cur_len = 0;
     size_t nread;
-    while ((nread = fread(out + cur_len, 1, max_length - cur_len, stdin)) != 0) {
+    while ((nread = fread(buf + cur_len, 1, max_length - cur_len, stdin)) != 0) {
         cur_len += nread;
         if (cur_len == max_length) {
             fprintf(stderr, "max message length exceeded\n");
@@ -96,24 +105,84 @@ static size_t read_buffer(unsigned max_length, uint8_t* out) {
 }
 
 int main() {
-    RunMode* run_mode;
+    RunMode* run_mode; // Declare a protobuf struct into which we unpack the incoming data
 
-    // Read packed message from standard-input.
+    // Read packed message from stdin
     uint8_t buf[MAX_MSG_SIZE];
-    size_t msg_len = read_buffer(MAX_MSG_SIZE, buf);
+    size_t msg_len = read_buffer(MAX_MSG_SIZE, buf); // This reads in the raw serialized bytes and puts them into buf
 
-    // Unpack the message using protobuf-c.
+    // This unpacks the message in buf and populates the protobuf struct declared previously with the information contained in the serialized message
     run_mode = run_mode__unpack(NULL, msg_len, buf);
     if (run_mode == NULL) {
         fprintf(stderr, "error unpacking incoming message\n");
         exit(1);
     }
 
-    // display the message's fields.
+    // Here we display the message's fields by printing to stdout
     printf("Received: mode = %u\n", run_mode->mode);  //comes in as unsigned int
 
     // Free the unpacked message
     run_mode__free_unpacked(run_mode, NULL);
+    return 0;
+}
+```
+
+## Example #2
+
+In this program, we take a look at a more complicated proto, the Text proto, which is used to send logs from Runtime to Dawn. It has the following definition (`runtime/net_handler/protos/text.proto`):
+```
+/*
+ * Defines a message for communicating text data
+ */
+
+syntax = "proto3";
+
+option optimize_for = LITE_RUNTIME;
+
+message Text {
+    repeated string payload = 1;  //CHALLENGE_DATA: initial values or results of challenges
+                                  //LOG: list of log lines
+}
+```
+This message also has one field, named `payload`, and it is a repeated string. In C, that is represented as an array of strings, which we must allocate memory for to store our data (and we must also remember to free everything before exiting the program too). The following is the code that packs the data into the corresponding protobuf `struct`:
+
+`log_out.c`
+```
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "runtime/net_handler/pbc_gen/text.pb-c.h" // will need to change this accordingly
+
+#define MAX_STRLEN 100
+
+char* strs[4] = {"hello", "beautiful", "precious", "world"};
+
+int main() {
+    Text log_msg = TEXT__INIT;  //iniitialize hooray
+    void* buf;                  // Buffer to store serialized data
+    unsigned len;               // Length of serialized data
+
+    //put some data
+    log_msg.n_payload = 4;
+    log_msg.payload = (char**) malloc(sizeof(char*) * log_msg.n_payload);
+    for (int i = 0; i < log_msg.n_payload; i++) {
+        log_msg.payload[i] = (char*) malloc(sizeof(char) * strlen(strs[i]));
+        strcpy(log_msg.payload[i], (const char*) strs[i]);
+    }
+
+    len = text__get_packed_size(&log_msg);
+
+    buf = malloc(len);
+    text__pack(&log_msg, buf);
+
+    fprintf(stderr, "Writing %d serialized bytes\n", len);  // See the length of message
+    fwrite(buf, len, 1, stdout);                            // Write to stdout to allow direct command line piping
+
+    free(buf);  // Free the allocated serialized buffer
+    for (int i = 0; i < log_msg.n_payload; i++) {
+        free(log_msg.payload[i]);
+    }
+    free(log_msg.payload);
     return 0;
 }
 ```
@@ -162,46 +231,8 @@ int main() {
     return 0;
 }
 ```
-`log_out.c`
-```
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include "../pbc_gen/text.pb-c.h"
 
-#define MAX_STRLEN 100
 
-char* strs[4] = {"hello", "beautiful", "precious", "world"};
-
-int main() {
-    Text log_msg = TEXT__INIT;  //iniitialize hooray
-    void* buf;                  // Buffer to store serialized data
-    unsigned len;               // Length of serialized data
-
-    //put some data
-    log_msg.n_payload = 4;
-    log_msg.payload = (char**) malloc(sizeof(char*) * log_msg.n_payload);
-    for (int i = 0; i < log_msg.n_payload; i++) {
-        log_msg.payload[i] = (char*) malloc(sizeof(char) * strlen(strs[i]));
-        strcpy(log_msg.payload[i], (const char*) strs[i]);
-    }
-
-    len = text__get_packed_size(&log_msg);
-
-    buf = malloc(len);
-    text__pack(&log_msg, buf);
-
-    fprintf(stderr, "Writing %d serialized bytes\n", len);  // See the length of message
-    fwrite(buf, len, 1, stdout);                            // Write to stdout to allow direct command line piping
-
-    free(buf);  // Free the allocated serialized buffer
-    for (int i = 0; i < log_msg.n_payload; i++) {
-        free(log_msg.payload[i]);
-    }
-    free(log_msg.payload);
-    return 0;
-}
-```
 `devdata_in.c`
 ```
 #include <stdio.h>
