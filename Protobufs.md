@@ -15,6 +15,15 @@ There are a few reasons why we chose Google Protocol Buffers for our communicati
 
 Below is a tutorial on using the `protobuf-c` library and the protobufs that the proto compiler generates. The code has been tested and works; all of these files were in the repo at one point, but it was decided that the Runtime member would be better served if the files were here being used as a tutorial, instead of serving no functional purpose in the Github repo. An incomplete tutorial can be found on the [`protobuf-c` Github repo's Wiki](https://github.com/protobuf-c/protobuf-c/wiki), but these examples were what the original authors of Runtime used to learn how to use the library.
 
+## Compiling to C
+
+Before we can use protobufs, we have to utilize the `protobuf-c` third-party library to compile a `.proto` file (the definition of a proto) into a pair of `.c` and `.h` files that we can then use to work with that proto in C. After installing the `protobuf-c` library, run the following command on a `<name>.proto` file to make a `<name>.pb-c.c` and corresponding `<name>.pb-c.h` file that encapsulate the C representation of that proto:
+
+```
+protoc-c --c_out . <name>.proto
+```
+You can replace the `.` between the `--c_out` flag and the `<name>.proto` with whichever folder you would like the generated files to appear in. Then, include the generated `.h` file in any code that uses that protobuf in order to call those functions.
+
 ## Running the Tutorial Code 
 
 The way to run these tests is to compile them into two separate executables, one for the `*_in.c` file and the other for the `*_out.c` file similar to the following command (using the `log_in.c` file as an example): `gcc runtime/net_handler/pbc_gen/*.c log_in.c -o log_in -L/usr/local/lib -lprotobuf-c`. You need to have installed the `protobuf-c` library and used it to have generated the C implementations of the proto files already; in the Runtime library, those are currently stored in the folder `runtime/net_handler/pbc_gen/`. To run the tests, run the `*_out` executable in the terminal, and pipe its output to the input of the `*_in` executable (again, using the `log_in` and `log_out` example, something like: `./log_out | ./log_in`. Basically, all the `*_out` program demonstrates how to pack data into the generated protobuf `struct` and writes it to `stdout`. The `*_in` program demonstrates how to read the protobuf (it reads it from `stdin`) and unpack its contents back into a generated protobuf `struct`, which it then prints to the program's `stdout`. By piping the output of the `*_out` program to the input of the `*_in` program, you can simulate the "communication" between the two endpoints.
