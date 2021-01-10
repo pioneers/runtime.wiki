@@ -22,7 +22,7 @@ Before we can use protobufs, we have to utilize the `protobuf-c` third-party lib
 ```
 protoc-c --c_out . <name>.proto
 ```
-You can replace the `.` between the `--c_out` flag and the `<name>.proto` with whichever folder you would like the generated files to appear in. Then, include the generated `.h` file in any code that uses that protobuf in order to call those functions.
+You can replace the `.` between the `--c_out` flag and the `<name>.proto` with whichever folder you would like the generated files to appear in. Then, include the generated `.h` file in any code that uses that protobuf in order to interact with that protobuf.
 
 ## Running the Tutorial Code 
 
