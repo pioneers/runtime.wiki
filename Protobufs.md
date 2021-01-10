@@ -121,7 +121,7 @@ int main() {
     // Here we display the message's fields by printing to stdout
     printf("Received: mode = %u\n", run_mode->mode);  //comes in as unsigned int
 
-    // Free the unpacked message
+    // Free the unpacked message by calling the generated function
     run_mode__free_unpacked(run_mode, NULL);
     return 0;
 }
@@ -155,23 +155,31 @@ This message also has one field, named `payload`, and it is a repeated string. I
 
 #define MAX_STRLEN 100
 
-char* strs[4] = {"hello", "beautiful", "precious", "world"};
+char* strs[4] = {"hello", "beautiful", "precious", "world"}; // These are the strings we want to send
 
 int main() {
-    Text log_msg = TEXT__INIT;  //iniitialize hooray
-    void* buf;                  // Buffer to store serialized data
-    unsigned len;               // Length of serialized data
+    Text log_msg = TEXT__INIT;  // Initializes a new protobuf struct of type Text to hold the data
+    void* buf;
+    unsigned len;
 
-    //put some data
+    // Insert strings into the protobuf struct
+    
+    // When you have a field that is "repeated", protobuf-c automatically generates another member of the struct named n_<field_name>, which is
+    // to be set to how many data elements are in that array. In this case, since the payload has 4 strings, we set n_payload to 4
     log_msg.n_payload = 4;
+
+    // Now we allocate the array of char* (log_msg.payload is of type char**--an array of strings in C)
     log_msg.payload = (char**) malloc(sizeof(char*) * log_msg.n_payload);
+
+    // For each string we want to send, we allocate a buffer that size and set it to the next element of log_msg.payload. Then we copy the data
+    // into the newly allocated buffer.
     for (int i = 0; i < log_msg.n_payload; i++) {
         log_msg.payload[i] = (char*) malloc(sizeof(char) * strlen(strs[i]));
         strcpy(log_msg.payload[i], (const char*) strs[i]);
     }
 
+    // The procedure for sending is exactly the same for any protobuf
     len = text__get_packed_size(&log_msg);
-
     buf = malloc(len);
     text__pack(&log_msg, buf);
 
@@ -187,17 +195,19 @@ int main() {
 }
 ```
 
+The following code shows how to extract the data from a serialized `Text` protobuf `struct`:
+
 `log_in.c`
 ```
 #include <stdio.h>
 #include <stdlib.h>
-#include "../pbc_gen/text.pb-c.h"
+#include "runtime/net_handler/pbc_gen/text.pb-c.h" // will need to change this accordingly
 #define MAX_MSG_SIZE 1024
 
-static size_t read_buffer(unsigned max_length, uint8_t* out) {
+static size_t read_buffer(unsigned max_length, uint8_t* buf) {
     size_t cur_len = 0;
     size_t nread;
-    while ((nread = fread(out + cur_len, 1, max_length - cur_len, stdin)) != 0) {
+    while ((nread = fread(buf + cur_len, 1, max_length - cur_len, stdin)) != 0) {
         cur_len += nread;
         if (cur_len == max_length) {
             fprintf(stderr, "max message length exceeded\n");
@@ -208,30 +218,31 @@ static size_t read_buffer(unsigned max_length, uint8_t* out) {
 }
 
 int main() {
-    Text* log_msg;
+    Text* log_msg; // Declare a struct to hold the message
 
     // Read packed message from standard-input.
     uint8_t buf[MAX_MSG_SIZE];
-    size_t msg_len = read_buffer(MAX_MSG_SIZE, buf);
+    size_t msg_len = read_buffer(MAX_MSG_SIZE, buf); // This puts the serialized message into buf, as before
 
-    // Unpack the message using protobuf-c.
+    // We unpack the data in buf into the previously declared struct
     log_msg = text__unpack(NULL, msg_len, buf);
     if (log_msg == NULL) {
         fprintf(stderr, "error unpacking incoming message\n");
         exit(1);
     }
 
-    // display the message's fields.
+    // This display the message's fields
     for (int i = 0; i < log_msg->n_payload; i++) {
         printf("\t%s\n", log_msg->payload[i]);
     }
 
-    // Free the unpacked message
+    // Free the unpacked message by calling the generated function!
     text__free_unpacked(log_msg, NULL);
     return 0;
 }
 ```
 
+## Buffer #3
 
 `devdata_in.c`
 ```
