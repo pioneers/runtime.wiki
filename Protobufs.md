@@ -13,7 +13,7 @@ There are a few reasons why we chose Google Protocol Buffers for our communicati
 
 # Tutorial & Usage
 
-Below is a tutorial on using the `protobuf-c` library and the protobufs that the proto compiler generates. An incomplete tutorial can be found on the [`protobuf-c` Github repo's Wiki](https://github.com/protobuf-c/protobuf-c/wiki), but these examples were what the original authors of Runtime used to learn how to use the library.
+Below is a tutorial on using the `protobuf-c` library and the protobufs that the proto compiler generates. The code has been tested and works; all of these files were in the repo at one point, but it was decided that the Runtime member would be better served if the files were here being used as a tutorial, instead of serving no functional purpose in the Github repo. An incomplete tutorial can be found on the [`protobuf-c` Github repo's Wiki](https://github.com/protobuf-c/protobuf-c/wiki), but these examples were what the original authors of Runtime used to learn how to use the library.
 
 ## Running the Tutorial Code 
 
