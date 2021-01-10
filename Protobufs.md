@@ -244,6 +244,40 @@ int main() {
 
 ## Buffer #3
 
+Finally, we take a look at the most complicated protobuf in the library, the Device Data protobuf, which has the following definition (`runtime/net_handler/protos/device.proto`):
+```
+/*
+ * Defines a message for communicating Device Data
+ */
+
+syntax = "proto3";
+
+option optimize_for = LITE_RUNTIME;
+
+//message for describing a single device parameter
+message Param {
+    string name = 1;
+    oneof val {
+        float fval = 2;
+        int32 ival = 3;
+        bool bval = 4;
+    }
+}
+
+//message for describing a single device
+message Device {
+    string name = 1;
+    uint64 uid = 2;
+    uint32 type = 3;
+    repeated Param params = 4;  //each device has some number of params
+}
+
+message DevData {
+    repeated Device devices = 1;  //this single field has information about all requested params of devices
+}
+```
+
+
 `devdata_in.c`
 ```
 #include <stdio.h>
