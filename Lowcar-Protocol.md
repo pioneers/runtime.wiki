@@ -8,7 +8,7 @@ In the rest of this page, we will refer to the entity sending a message as the *
 # General Message Flow
 1. Dev handler notices a new device connected and sends a `PING`. If the device is a lowcar device, it will send an `ACKNOWLEDGEMENT` as a response.
 2. If dev handler does not receive an `ACK`, it does not proceed with communicating with the device. Otherwise, proceed with step 3.
-3. From now on, both entities will send `PING` messages to each other approximately once per second. If one entity doesn't get a `PING` for a specified amount of time (about a few seconds), then we clean up
+3. From now on, dev handler will send `PING` messages to the Lowcar approximately once per second. If the Lowcar device doesn't get a `PING` for a specified amount of time (about a few seconds), then we clean up. If dev handler doesn't receive any messages from Lowcar for a specified amount of time, we clean up.
 4. Dev handler sends a `SUBSCRIPTION_REQUEST` and the lowcar device begins to send `DEVICE_DATA` messages at the specified interval.
 5. From now on, dev handler will parse incoming `DEVICE_DATA` messages and update shared memory accordingly.
 6. From now on when dev handler is commanded by runtime, it will send `DEVICE_WRITE` messages to write to the appropriate parameters.
@@ -41,7 +41,7 @@ There are 6 types of messages that are sent between the Raspberry Pi and the Ard
 
 ## Ping
 A ping is a message with no payload. It is sent by the speaker to the listener to say "I'm still on" <br>
-**Direction**: Bidirectional <br>
+**Direction**: Dev handler --> Lowcar <br>
 **Payload Length**: 0 <br>
 **Payload**:
 
