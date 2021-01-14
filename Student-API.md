@@ -33,8 +33,82 @@ This function is useful for changing the state of certain parts of your robot wh
 * ServoControl
 * KoalaBear
 
+### `Robot.run(function_name, args...)`
 
+Executes another function with the list of `args` passed into the function as inputs. The function specified by `function_name` is run at the same time as the main loop.
 
+* `function_name`: the name of a function in the student code which will be run simultaneously with the main loop
+* `args...`: this is a list of zero or more inputs, which will be passed to the `function_name` specified previously as arguments (inputs)
+
+Any function can be run simultaneously with the main loop with this function. Beware of putting this function in the main loop code, as this will cause the function to be run many, many, many times simultaneously and break the onboard computer. Runtime has some safeguards in place to prevent this from happening and will shut down the student code if it tries to do this.
+
+### `Robot.is_running(function_name)`
+
+Returns a boolean value (`True` or `False`) indicating whether the specified function is still running.
+
+* `function_name`: the name of a function defined by the student that may or may not have been run using `Robot.run`
+
+### `Robot.sleep(seconds)`
+
+Pauses the execution of the current function for the specified number of seconds.
+
+* `seconds`: the number of seconds to pause the execution of the current function for. Changing modes in the middle of this function will cause all execution to stop, as it should.
+
+## `Gamepad` Class
+
+### `Gamepad.get_value(name_of_input)`
+
+Returns the state of a button or joystick of a connected gamepad.
+
+* `name_of_input string`: identifies which button or joystick value will be by returned
+
+This function is useful for checking the state of buttons or joysticks of your gamepad or controller. For example, calling this function with `”button_a”` would result in `True` if the A button is pressed down and `False` if it is not.
+
+This function is essential for controlling your robot with the gamepad. The possible values for `name_of_input` are:
+
+* `"joystick_left_x"`
+* `"joystick_left_y"`
+* `"joystick_right_x"`
+* `"joystick_right_y"`
+* `"button_a"`
+* `"button_b"`
+* `"button_x"`
+* `"button_y"`
+* `"l_bumper"`
+* `"r_bumper"`
+* `"l_trigger"`
+* `"r_trigger"`
+* `"button_back"`
+* `"button_start"`
+* `"l_stick"`
+* `"r_stick"`
+* `"dpad_up"`
+* `"dpad_down"`
+* `"dpad_left"`
+* `"dpad_right"`
+* `"button_xbox"`
+
+Users should be careful to distinguish between values such as “l_stick” and values such as “joystick_left_x”. “l_stick” returns whether the joystick has been depressed like a button. “joystick_left_x” returns how far the joystick is moved on the x-axis.
+
+When a button is passed in, this function returns a boolean value: `True` if the button is pressed, and `False` if the button is not pressed.
+When a joystick is passed in, this function returns a floating-point (decimal) value between -1.0 and 1.0, which correspond to the extremes of movement for the given joystick.
+
+## `Keyboard` Class
+
+### `Keyboard.get_value(name_of_key)`
+
+Returns the state of the specified key on the keyboard. 
+
+* `name_of_key string`: identifies the key whose state will be returned by this function
+
+This function is essential to controlling your robot with the keyboard. Possible values for `name_of_key` are:
+
+* The letters on the keyboard, lowercase and no spaces `"a"`-`"z"`
+* The numbers on the keyboard, no spaces `"0"`-`"9"`
+* The punctuation keys `","`, `"."`, `"/"`, `";"`, `"'"`, `"["`, `"]"`
+* The four arrow keys `"left_arrow"`, `"right_arrow"`, `"up_arrow"`, `"down_arrow"`
+
+The function will return `True` if the button is pressed, and `False` if the button is not pressed. 
 
 # Student API Explanation for Runtime Devs
 
