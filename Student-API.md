@@ -52,7 +52,9 @@ Returns a boolean value (`True` or `False`) indicating whether the specified fun
 
 Pauses the execution of the current function for the specified number of seconds.
 
-* `seconds`: the number of seconds to pause the execution of the current function for. Changing modes in the middle of this function will cause all execution to stop, as it should.
+* `seconds`: the number of seconds to pause the execution of the current function for. 
+
+Changing modes in the middle of this function will cause all execution to stop, as it should. It should be emphasized that calling `Robot.sleep` in one function does not cause any other function that is being run by `Robot.run` or the main loop to pause. Only the instance of the function that is executing the call to `Robot.sleep` will pause execution.
 
 ## `Gamepad` Class
 
