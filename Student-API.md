@@ -1,6 +1,42 @@
-# Student API
+The student API is the set of all functions that the students have available to them to communicate with the robot. This page has two overall sections. The first section is intended as documentation for the student API that can be used as reference for website updates, PiE Robot Simulator, and staff intending to learn how the PiE Robot API works. The second section is intended as a deeper dive into the inner workings of the API for Runtime developers to read.
 
-The student API is the set of all functions that the students have available to them to communicate with the robot. 
+# PiE Student API Documentation
+
+## `Robot` Class
+
+### `Robot.get_value(device_id, param)`
+
+The `get_value` function returns the current value of the specified param of the device with the specified `device_id` (which is of the form `<device_type>_<device_uuid>`).
+
+* `device_id string` - the ID that specifies which PiE device will be read
+* `param string` - identifies which parameter on the specified PiE device will be read. Possible param values depend on the specified device. Find a list of params for each device on the [lowcar devices page](https://github.com/pioneers/runtime/wiki/Lowcar-Devices)
+
+This function is useful for checking the state of certain parts of your robot while it is driving. For example, calling this function with a Limit Switch Sensor's ID and `“switch0”` would get the value `True` if the first Limit Switch was pressed down and `False` if it was not. Possible devices include:
+
+* LimitSwitch
+* LineFollower
+* ServoControl
+* PolarBear
+* KoalaBear
+* BatteryBuzzer
+
+### `Robot.set_value(device_id, param, value)`
+
+The `set_value` function sets the specified value of the specified param of the device with the specified `device_id` (which is of the form `<device_type>_<device_uuid>`).
+
+* `device_id string` - the ID that specifies which PiE device will have its parameter set
+* `param string` - identifies which parameter on the specified PiE device will be set to the provided value. Possible values depend on the specified device. Find a list of parameters that can be set for each device on the [lowcar devices page](https://github.com/pioneers/runtime/wiki/Lowcar-Devices).
+* `value <int, float>` - a variety of inputs depending on the specified device and parameter which change the value of the parameter
+
+This function is useful for changing the state of certain parts of your robot while it is driving. For example, calling this function with a KoalaBear's ID, the parameter `“velocity_a”`, and the value `-1.0` would result in the motor attached to the KoalaBear to spin backwards at full power. Possible devices include:
+
+* ServoControl
+* KoalaBear
+
+
+
+
+# Student API Explanation for Runtime Devs
 
 ## Cython
 
@@ -49,6 +85,6 @@ This function will receive a gamepad value from shared memory, which is populate
 
 This function will retrieve data about the keyboard state from shared memory, which is populated by `net_handler`. It uses the `input_read` function in `shm_wrapper` and will throw an exception if the parameter is invalid.
 
-## Device Subscriptions
+### Device Subscriptions
 
 To reduce the amount of data we communicate over Serial, we have to specify to the Lowcar devices which parameters we want to receive. To know which parameters the students use, we parse the student code using `get_all_params` to find all devices and their corresponding parameters in any `Robot.get_value` or `Robot.set_value` functions using regex. Then we request the subscriptions in `executor` by calling `make_device_subs`, which then calls `place_sub_requests` from `shm_wrapper`. One significant drawback that still exists with this is that if the devices or parameters are local variables instead of being global variables or literals, then the parsing will break which might cause the student code to give incorrect device values. This is an ongoing bug, and thus the students need to be warned to not do this.
