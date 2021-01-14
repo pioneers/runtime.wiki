@@ -2,6 +2,8 @@ The student API is the set of all functions that the students have available to 
 
 # PiE Student API Documentation
 
+_As of January 14th, 2020_
+
 ## `Robot` Class
 
 ### `Robot.get_value(device_id, param)`
