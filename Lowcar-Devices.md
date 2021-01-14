@@ -144,28 +144,30 @@ When the sensor is too close to an object, the IR sensor kicks in to notify the 
 
 | Name          | type  | Readable| Writeable |
 |---------------|-------|---------|-----------|
-| duty_cycle_a  | FLOAT | 1       | 1         |
+| velocity_a    | FLOAT | 1       | 1         |
 | deadband_a    | FLOAT | 1       | 1         |
-| current_a     | FLOAT | 1       | 1         |
+| invert_a      | BOOL  | 1       | 1         |
 | pid_enabled_a | BOOL  | 1       | 1         |
 | pid_kp_a      | FLOAT | 1       | 1         |
 | pid_ki_a      | FLOAT | 1       | 1         |
 | pid_kd_a      | FLOAT | 1       | 1         |
-| enc_a         | FLOAT | 1       | 1         |
-| duty_cycle_b  | FLOAT | 1       | 1         |
+| enc_a         | INT   | 1       | 1         |
+| velocity_b    | FLOAT | 1       | 1         |
 | deadband_b    | FLOAT | 1       | 1         |
-| current_b     | FLOAT | 1       | 1         |
+| invert_b      | BOOL  | 1       | 1         |
 | pid_enabled_b | BOOL  | 1       | 1         |
 | pid_kp_b      | FLOAT | 1       | 1         |
 | pid_ki_b      | FLOAT | 1       | 1         |
 | pid_kd_b      | FLOAT | 1       | 1         |
-| enc_b         | FLOAT | 1       | 1         |
+| enc_b         | INT   | 1       | 1         |
 
 KoalaBear is the newest motor controller and the one that will be used from here on out. It has the same basic functionality as the PolarBear, it controls the motor’s speed, but is more advanced and has greater functionality than its predecessor. One of the two big changes is that a single KoalaBear can reign supremacy over two motors as opposed to the one like with a PolarBear. Because of this change, the KoalaBear comes with 16 parameters, making it a thicc device. 8 of the parameters are dedicated to “motor A” and the other 8 are dedicated to “motor b.” 
 
-The first three parameters are exactly like PolarBear’s parameters: `duty_cycle`, `deadband`, and `current`. `duty_cycle`, once again, is the speed the students want the motor to operate at. It is a float ranging from -1 to 1. `deadband` is a threshold that `duty_cycle` must pass before any changes are made to the motor. It is also a float between 0 and 1. The third parameter is the current of the motor, which at the time of writing this, still needs to be implemented. For a little more detail and example on how these parameters work together, see the section on Polar Bear devices.
+The first two parameters are similar like PolarBear’s parameters: `velocity` and `deadband`. `velocity` is kind of like `duty_cycle` on the PolarBears. It is the speed the students want the motor to operate at. It is a float ranging from -1 to 1. `deadband` is a threshold that `velocity` must pass before any changes are made to the motor. It is a float between 0 and 1. For a little more detail and example on how these parameters work together, see the section on Polar Bear devices.
 
-Before moving on to the next set of parameters, we must first talk about the other great change with KoalaBear. Each KoalaBear has a built in encoder that allows us to utilize PID control! An encoder is basically a device that allows us to translate the motor’s movements into actual distance values. Each motor's encoder is accessed with two pins. The outputs of both pins for an encoder are in the form of square waves at the frequency of the motor’s rotation; they are slightly offset from each other. By examining the value of one pin relative to another pin when one of the pins encounters a rising edge, we can determine which direction the motor is rotating. If the voltage of the second pin is 0, then its spinning clockwise, but if it's 5 V, it's counterclockwise. This check is triggered after each rising edge of the encoder related to either motor A or motor B. With these checks, we either increment or decrement the `enc_a` or `enc_b` float parameters depending on which motor is the moving and in which direction. With this information, we can then implement PID control.
+The third parameter, `invert`, allows the student to run the motor in the opposite direction as specified. If when the student plugs in the motor, they realize that a velocity of 1.0 corresponds to the opposite of the preferred direction of positive velocities for the motor, they can set `invert` to `True` and cause the velocity of 1.0 to correspond to the preferred direction for positive velocities.
+
+Before moving on to the next set of parameters, we must first talk about the other great change with KoalaBear. Each KoalaBear has a built in encoder that allows us to utilize PID control! An encoder is basically a device that allows us to translate the motor’s movements into actual distance values. Each motor's encoder is accessed with two pins. The outputs of both pins for an encoder are in the form of square waves at the frequency of the motor’s rotation; they are slightly offset from each other. By examining the value of one pin relative to another pin when one of the pins encounters a rising edge, we can determine which direction the motor is rotating. If the voltage of the second pin is 0, then its spinning clockwise, but if it's 5 V, it's counterclockwise. This check is triggered after each rising edge of the encoder related to either motor A or motor B. With these checks, we either increment or decrement the `enc_a` or `enc_b` integer parameters depending on which motor is the moving and in which direction. With this information, we can then implement PID control.
 
 PID, which stands for proportional integral derivative, is a control loop feedback mechanism to control variables and give the most stable outputs. Essentially, it uses its own outputs as a variable in the inputs to produce accurate outputs. It does this by trying to minimize the “error” of the system down to zero. When the system first starts up, its error to the outcome is initially high, since we haven’t achieved the desired outcome. What I mean by this, is that the closer we get the desired outcome, the more our error will decrease which will be taken into account by the system. To calculate the error, we must sum three things together: the error itself, the accumulated error, and the expected error. These three are respectively multiplied by constant weights KP, KI, and KD. These K values must be adjusted correctly so that its not overtly sensitive or lack sensitivity. For a more in-depth, cohesive explanation, check out these videos: [God Tier PID explanation](https://www.youtube.com/watch?v=UR0hOmjaHp0) and [PID Examples](https://www.youtube.com/watch?v=XfAt6hNV8XM)!
 
