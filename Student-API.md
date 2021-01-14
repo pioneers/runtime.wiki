@@ -41,7 +41,7 @@ We had some issues figuring out how to cancel running the student code when it i
 
 The reason we needed to use the `threading.Event` is that the Python code is being executed in the main thread of the `executor` process along with our C code. So if we sleep in the main thread, none of our C error-checking/timeout code will run, which is not good as it is very unsafe if we can't cancel the robot at any point in time. 
 
-### `Gamepad.get_value
+### `Gamepad.get_value`
 
 This function will receive a gamepad value from shared memory, which is populated by the `net_handler`. This uses the `input_read` function in `shm_wrapper` and will throw an exception if the parameter is invalid.
 
