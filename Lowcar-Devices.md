@@ -142,24 +142,24 @@ When the sensor is too close to an object, the IR sensor kicks in to notify the 
 
 ![KoalaBear](https://github.com/pioneers/runtime/blob/master/docs/device-pics/KoalaBear.JPG)
 
-| Name          | type  | Readable| Writeable |
-|---------------|-------|---------|-----------|
-| velocity_a    | FLOAT | 1       | 1         |
-| deadband_a    | FLOAT | 1       | 1         |
-| invert_a      | BOOL  | 1       | 1         |
-| pid_enabled_a | BOOL  | 1       | 1         |
-| pid_kp_a      | FLOAT | 1       | 1         |
-| pid_ki_a      | FLOAT | 1       | 1         |
-| pid_kd_a      | FLOAT | 1       | 1         |
-| enc_a         | INT   | 1       | 1         |
-| velocity_b    | FLOAT | 1       | 1         |
-| deadband_b    | FLOAT | 1       | 1         |
-| invert_b      | BOOL  | 1       | 1         |
-| pid_enabled_b | BOOL  | 1       | 1         |
-| pid_kp_b      | FLOAT | 1       | 1         |
-| pid_ki_b      | FLOAT | 1       | 1         |
-| pid_kd_b      | FLOAT | 1       | 1         |
-| enc_b         | INT   | 1       | 1         |
+| Name          | type  | Readable| Writeable |Default Value|
+|---------------|-------|---------|-----------|-------------|
+| velocity_a    | FLOAT | 1       | 1         |0.0          |
+| deadband_a    | FLOAT | 1       | 1         |0.05         |
+| invert_a      | BOOL  | 1       | 1         |False        |
+| pid_enabled_a | BOOL  | 1       | 1         |True         |
+| pid_kp_a      | FLOAT | 1       | 1         |0.05         |
+| pid_ki_a      | FLOAT | 1       | 1         |0.035        |
+| pid_kd_a      | FLOAT | 1       | 1         |0.0          |
+| enc_a         | INT   | 1       | 1         |0            |
+| velocity_b    | FLOAT | 1       | 1         |0.0          |
+| deadband_b    | FLOAT | 1       | 1         |0.05         |
+| invert_b      | BOOL  | 1       | 1         |False        |
+| pid_enabled_b | BOOL  | 1       | 1         |True         |
+| pid_kp_b      | FLOAT | 1       | 1         |0.05         |
+| pid_ki_b      | FLOAT | 1       | 1         |0.035        |
+| pid_kd_b      | FLOAT | 1       | 1         |0.0          |
+| enc_b         | INT   | 1       | 1         |0            |
 
 KoalaBear is the newest motor controller and the one that will be used from here on out. It has the same basic functionality as the PolarBear, it controls the motor’s speed, but is more advanced and has greater functionality than its predecessor. One of the two big changes is that a single KoalaBear can reign supremacy over two motors as opposed to the one like with a PolarBear. Because of this change, the KoalaBear comes with 16 parameters, making it a thicc device. 8 of the parameters are dedicated to “motor A” and the other 8 are dedicated to “motor b.” 
 
