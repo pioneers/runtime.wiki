@@ -3,22 +3,20 @@
 The network handler's job is to communicate with Dawn and Shepherd through sockets and turn the network messages into shared memory updates.
 
 ### Structure
-* protos/ - contains the Protobuf definitions of all our network messages
-* pbc_gen/ - the corresponding C code that is generated from the Protobufs using protobuf-c
-* protobuf_tests/ - contains several test files to ensure that the Protobuf message passing/reading works
-* test/ - contains test clients for TCP and UDP that imitate Dawn and Shepherd
-* net_handler.c - main entry file that starts UDP and accepts TCP connections
-* net_util.c - helper functions to communicate with the TCP sockets
-* tcp_conn.c - handles the TCP connection
-* udp_conn.c - handles the UDP connection
+* `protos/` - contains the Protobuf definitions of all our network messages. These must match the corresponding definitions in Dawn/Shepherd
+* `pbc_gen/` - the corresponding C code that is generated from the protobuf definitions using `protobuf-c`
+* `net_handler.c` - main process file that starts the UDP connection with Dawn and accepts TCP connections and starts communication with Dawn/Shepherd
+* `net_util.c` - various helper functions and constants (ex. port numbers) that are used in `net_handler`
+* `tcp_conn.c` - handles the TCP connections with Dawn and Shepherd
+* `udp_conn.c` - handles the UDP connection with Dawn
 
 ## Details
 
-The communication streams can be split into a TCP connection and UDP connection. Both Dawn and Shepherd will a TCP connection and only Dawn will have a UDP connection. These connections are commonly known as *sockets*. A socket can be thought of as a messenger that can send and receive messages from other sockets over various interfaces like Ethernet, Wifi, or even on different processes in the same machine.
+The communication streams can be split into two TCP connections (one with Shepherd and one with Dawn) and a UDP connection (with Dawn). For more information on TCP and UDP connections and the OS object called a socket which is used for all networking communication , see the [sockets wiki page](https://github.com/pioneers/runtime/wiki/Sockets).
 
 ### Protobufs
 
-To use sockets effectively, both ends need to use a unified messaging protocol. We use the well known Google Protobufs https://developers.google.com/protocol-buffers/docs/proto3 to convert our data into byte streams. The idea is to have one message framework used by all PiE services. Then in each language that uses the socket, have an API to pack/unpack the messages. Since Google doesn't provide an API for C, we use the third-party `protobuc-c` library https://github.com/protobuf-c/protobuf-c. Examples on how to use the library can be found in its Github wiki. The message definitions Runtime uses are defined in `protos/`. Each message type received will correspond to a message definition `.proto` file.  To see all the message types and which client use them, see [here](#message-table). This net handler planning document might also be useful https://docs.google.com/document/d/1zjNx0uLRZAChGp93YjXzY4Eywus7LUQ8nDM7dXh15Z8.
+To use sockets effectively, both ends need to use a common, agreed-upon messaging protocol. We use the well known [Google Protobufs](https://developers.google.com/protocol-buffers/docs/proto3) to convert our data into a stream of bytes. The idea is that all communication between . Then, for each , have an API to pack/unpack the messages. Since Google doesn't provide an API for C, we use the third-party `protobuc-c` library https://github.com/protobuf-c/protobuf-c. Examples on how to use the library can be found in its Github wiki. The message definitions Runtime uses are defined in `protos/`. Each message type received will correspond to a message definition `.proto` file.  To see all the message types and which client use them, see [here](#message-table). This net handler planning document might also be useful https://docs.google.com/document/d/1zjNx0uLRZAChGp93YjXzY4Eywus7LUQ8nDM7dXh15Z8.
 
 ### TCP
 
