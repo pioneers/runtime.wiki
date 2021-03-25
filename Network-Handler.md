@@ -16,7 +16,23 @@ The communication streams can be split into two TCP connections (one with Shephe
 
 ### Protobufs
 
-To use sockets effectively, both ends need to use a common, agreed-upon messaging protocol. We use the well known [Google Protobufs](https://developers.google.com/protocol-buffers/docs/proto3) to convert our data into a stream of bytes. The idea is that all communication between . Then, for each , have an API to pack/unpack the messages. Since Google doesn't provide an API for C, we use the third-party [`protobuc-c` library](https://github.com/protobuf-c/protobuf-c). Examples on how to use the library can be found in [its Github wiki](https://github.com/protobuf-c/protobuf-c/wiki). The message definitions Runtime uses are defined in `protos/`. Each message type received will correspond to a message definition `.proto` file.  To see all the message types and which client use them, see [here](#message-table). This [net handler planning document](https://docs.google.com/document/d/1zjNx0uLRZAChGp93YjXzY4Eywus7LUQ8nDM7dXh15Z8) might also be useful .
+To use sockets effectively, both ends need to use a common, agreed-upon messaging protocol. We use the well known [Google Protobufs](https://developers.google.com/protocol-buffers/docs/proto3) to convert our data into a stream of bytes. The idea is that all communication between . Then, for each , have an API to pack/unpack the messages. Since Google doesn't provide an API for C, we use the third-party [`protobuc-c` library](https://github.com/protobuf-c/protobuf-c). Examples on how to use the library can be found in [its Github wiki](https://github.com/protobuf-c/protobuf-c/wiki). The message definitions Runtime uses are defined in `protos/`. Each message type received will correspond to a message definition `.proto` file.  To see all the message types and which client use them, see the message table below. This [net handler planning document](https://docs.google.com/document/d/1zjNx0uLRZAChGp93YjXzY4Eywus7LUQ8nDM7dXh15Z8) might also be useful.
+
+### Message Types
+
+The message types are enumerated in `net_util.h`. The following table list the messages that are sent/received by Runtime from Dawn and Shepherd.
+
+|                               | `RUN_MODE` | `START_POS` | `CHALLENGE_DATA`* | `LOG` | `DEVICE_DATA` | `GAME_STATE` | `INPUTS` |
+|-------------------------------|------------|-------------|-------------------|-------|---------------|--------------|----------|
+| Message Type                  | `0`        | `1`         | `2`               | `3`   | `4`           | `5`          | `6`      |
+| Received from Dawn (TCP)      | Yes        | Yes         | Yes               | No    | Yes           | No           | No       |
+| Received from Shepherd (TCP)  | Yes        | Yes         | Yes               | No    | No            | Yes          | No       |
+| Sent to Dawn (TCP)            | No         | No          | Yes               | Yes   | No            | No           | No       |
+| Sent to Shepherd (TCP)        | No         | No          | Yes               | No    | No            | No           | No       |
+| Received from Dawn (UDP)      | No         | No          | No                | No    | No            | No           | Yes      |
+| Sent to Dawn (UDP)            | No         | No          | No                | No    | Yes           | No           | No       |
+
+*The `CHALLENGE_DATA` message will be deprecated after the Spring 2021 competition season, because it makes more sense to have Dawn/Shepherd handle running student coding challenges, rather than sending inputs to Runtime, having Runtime run it, and Runtime sending the results back. It also reduces the complexity of Runtime's `executor`, and reduces the amount of changes that are needed to Runtime from year to year.
 
 ### TCP
 
@@ -26,27 +42,7 @@ TCP is a stream-based protocol, so there is no built in way to determine when a 
 
 UDP is a packet-based protocol, and so we can just send/receive a packet at a time. Since the receive and send streams only contain one message type, we know that the packets we receive are only `GpState` and the packets we send are only `DevData`.  However, UDP may sometimes drop packets during the transmission. As a result, we have 2 threads: 1 to receive the gamepad data and 1 to send the device data. To know where to send the data, we first wait to receive gamepad data from the client. Then when both threads run, `recvfrom` will update the UDP client address if it ever changes. 
 
-### Message Table
 
-| TCP Receive    | Dawn | Shepherd |
-|----------------|------|----------|
-| RUN_MODE       | X    | X        |
-| START_POS      | X    | X        |
-| CHALLENGE_DATA | X    | X        |
-| DEVICE_DATA    | X    |          |
-
-| TCP Send       | Dawn | Shepherd |
-|----------------|------|----------|
-| CHALLENGE_DATA | X    | X        |
-| LOG            | X    |          |
-
-| UDP Receive    | Dawn | Shepherd |
-|----------------|------|----------|
-| GP_STATE       | X    | N/A      |
-
-| UDP Send       | Dawn | Shepherd |
-|----------------|------|----------|
-| DEVICE_DATA    | X    | N/A      |
 
 ### Actions:
 * RUN_MODE: Update the run mode in the auxiliary shared memory
