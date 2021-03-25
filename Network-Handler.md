@@ -38,8 +38,9 @@ Next, we describe what data is received from Dawn/Shepherd with each of these me
 * `RUN_MODE`: Sent by Dawn and Shepherd to put the robot into a specified run mode, such as `TELEOP`, `AUTO`, or `IDLE`. Runtime updates the `RUN_MODE` field in the robot description shared memory block by calling the shared memory wrapper function `robot_desc_write()`
 * `START_POS`: Sent by Dawn and Shepherd to tell the robot which starting position the robot is in, perhaps so students can write different autonomous code for different starting position. This can change from year to year; current values that this can take on are generic "`LEFT`" and "`RIGHT`". Runtime updates the `START_POS` field in the robot description shared memory block by calling the shared memory wrapper function `robot_desc_write()`
 * `CHALLENGE_DATA`: (_will be deprecated soon_) Sent by Dawn and Shepherd to provide inputs to the student coding challenges for Runtime's `executor` to run. Runtime sends the provided challenge inputs to `executor` through a Unix socket, which proceeds to run the coding challenges
-* `DEVICE_DATA`: Sent by Dawn to specify which parameters of which devices to subscribe to. Runtime updates the subscription bitmaps in shared memory by calling the shared memory function `place_sub_request`
-* `INPUTS`: Sent by Dawn to specify the state of the inputs the student is using to control the robot (either a Keyboard or a Gamepad). Runtime updates the input state by calling the shared memory function `input_write`
+* `DEVICE_DATA`: Sent by Dawn to specify which parameters of which devices to subscribe to. Runtime updates the subscription bitmaps in shared memory by calling the shared memory wrapper function `place_sub_request()`
+*`GAME_STATE`: Sent by Shepherd to specify any game-specific states that require the robot to change its behavior when responding to student controls. The contents of this message is _heavily game-dependent_, and we expect this to be one of the parts of Runtime to change implementation each year. For spring 2021, it results in a call to the shared memory wrapper function `robot_desc_write()`, which activates some effects on the motor controls implemented by a `gamestate_filter` thread in `executor`
+* `INPUTS`: Sent by Dawn to specify the state of the inputs the student is using to control the robot (either a Keyboard or a Gamepad). Runtime updates the input state by calling the shared memory wrapper function `input_write()`
 
 Finally, we describe what data is sent to Dawn/Shepherd with each of these messages:
 * `CHALLENGE_DATA`: (_will be deprecated soon_) Sent to Dawn/Shepherd when `executor` finishes running the coding challenges on the provided inputs previously sent to Runtime from Dawn/Shepherd
@@ -48,24 +49,25 @@ Finally, we describe what data is sent to Dawn/Shepherd with each of these messa
 
 ### TCP
 
-TCP is a stream-based protocol, so there is no built in way to determine when a message ends. As a result, we designed a custom messaging scheme where the first byte we read will determine the message type. The next two bytes are the length of the Protobuf message. Then we read that number of bytes from the stream. We can then convert those bytes into the designated message type using `protobuf-c`. This message reading is done in a loop inside `recv_new_message` in `tcp_conn.c`. From there we can take the corresponding action.  Each message type has a corresponding action. RUN_MODE and START_POS simply update auxiliary shared memory.
+TCP is a stream-based protocol, so there is no built-in way to determine when a message ends and another begins. As a result, we used a commonly used messaging scheme to delimit the messages. Each message has has the following structure:
+
+|              | Message Type | Size of Payload | Payload                      |
+|--------------|--------------|-----------------|------------------------------|
+| Size (bytes) | 1            | 2               | Determined by previous field |
+
+The message type is the enumerated integer that corresponds to the message contained in the payload. For example, a `LOG` message will have a message type of `3`, as noted in the large table in a previous section. The size is interpreted as a two-byte unsigned integer (`uint16_t`), and specifies the size of the remainder of the message (i.e. this size does *not* include the three-byte header). Two bytes is enough, since the range of `uint16_t` goes up to 65,535, which is much larger than any message that Runtime would need to send. Finally, the payload is the packed protobuf message.
+
+To process the messages, we read the first byte to determine the message type. We then read two more bytes to determine how many more bytes to read to obtain the full, packed protobuf message. Then, we unpack the protobuf message using the `protobuf-c` unpacking function for the message type at hand. Once we have unpacked the message, we have obtained the contents of the received message, which allows Runtime to proceed to take the action called for by the received message.
+
+To prepare messages for sending, we essentially do the above but in reverse. We pack the message using the `protobuf-c` packing function for the message type at hand. We then construct the three-byte header consisting of the message type in its first byte and the size of the packed message as its second and third bytes, then append the header to the packed protobuf, which is then ready to be sent on the TCP connection.
 
 ### UDP
 
-UDP is a packet-based protocol, and so we can just send/receive a packet at a time. Since the receive and send streams only contain one message type, we know that the packets we receive are only `GpState` and the packets we send are only `DevData`.  However, UDP may sometimes drop packets during the transmission. As a result, we have 2 threads: 1 to receive the gamepad data and 1 to send the device data. To know where to send the data, we first wait to receive gamepad data from the client. Then when both threads run, `recvfrom` will update the UDP client address if it ever changes. 
+UDP is a packet-based protocol, and so we can just send/receive one packet at a time. Since the receive and send streams only contain one message type (only `DEVICE_DATA` is sent over UDP; only `INPUTS` is received over UDP), we don't need to specify the message types that are received. In other words, the payloads of the UDP packets that are sent and received do not contain the three-byte header that is necessary on the TCP connections. 
 
-
-
-### Actions:
-* RUN_MODE: Update the run mode in the auxiliary shared memory
-* START_POS: Update the start position in the auxiliary shared memory
-* CHALLENGE_DATA (receive): Send the challenge inputs to the executor and then start running coding challenges
-* CHALLENGE_DATA (send): Send the challenge outputs from the executor
-* DEVICE_DATA (receive): Set what device data the UDP thread sends to the client
-* DEVICE_DATA (send): Send the up-to-date device data from shared memory
-* LOG: Send any logging statements
-* GP_STATE: Update the gamepade state in auxiliary shared memory
+We have two threads: one to receive the input data and another to send the device data. To know where to send the device data, we first wait to receive some input data from Dawn (either Gamepad or Keyboard data). Then when both threads run, `recvfrom` will update the UDP client address if it ever changes. 
 
 ### Challenges
+(_*The following section will be deprecated soon*_)
 
 The challenge inputs and outputs are communicated with the executor using UNIX sockets. These sockets don't use the IP protocol like the other sockets, but instead some UNIX protocol. This is often called an interprocess communication (IPC) since it is a tool to talk between processes. The `net_handler` will send any challenge inputs it receives to the socket and then begins the `CHALLENGE` mode. Once the executor finished running the challenges, it will return the results as C strings in the socket. The `net_handler` will then read this and package this into a `Text` protobuf to send to the TCP client. An important thing to note is that starting the challenges and receiving its results are asynchronous and the `net_handler` will send the results whenever they are ready. 
