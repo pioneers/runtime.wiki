@@ -34,6 +34,18 @@ The message types are enumerated in `net_util.h`. The following table list the m
 
 *The `CHALLENGE_DATA` message will be deprecated after the Spring 2021 competition season, because it makes more sense to have Dawn/Shepherd handle running student coding challenges, rather than sending inputs to Runtime, having Runtime run it, and Runtime sending the results back. It also reduces the complexity of Runtime's `executor`, and reduces the amount of changes that are needed to Runtime from year to year.
 
+Next, we describe what data is received from Dawn/Shepherd with each of these messages, as well as what corresponding actions are taken by Runtime upon receiving messages of the given type:
+* `RUN_MODE`: Sent by Dawn and Shepherd to put the robot into a specified run mode, such as `TELEOP`, `AUTO`, or `IDLE`. Runtime updates the `RUN_MODE` field in the robot description shared memory block by calling the shared memory wrapper function `robot_desc_write()`
+* `START_POS`: Sent by Dawn and Shepherd to tell the robot which starting position the robot is in, perhaps so students can write different autonomous code for different starting position. This can change from year to year; current values that this can take on are generic "`LEFT`" and "`RIGHT`". Runtime updates the `START_POS` field in the robot description shared memory block by calling the shared memory wrapper function `robot_desc_write()`
+* `CHALLENGE_DATA`: (_will be deprecated soon_) Sent by Dawn and Shepherd to provide inputs to the student coding challenges for Runtime's `executor` to run. Runtime sends the provided challenge inputs to `executor` through a Unix socket, which proceeds to run the coding challenges
+* `DEVICE_DATA`: Sent by Dawn to specify which parameters of which devices to subscribe to. Runtime updates the subscription bitmaps in shared memory by calling the shared memory function `place_sub_request`
+* `INPUTS`: Sent by Dawn to specify the state of the inputs the student is using to control the robot (either a Keyboard or a Gamepad). Runtime updates the input state by calling the shared memory function `input_write`
+
+Finally, we describe what data is sent to Dawn/Shepherd with each of these messages:
+* `CHALLENGE_DATA`: (_will be deprecated soon_) Sent to Dawn/Shepherd when `executor` finishes running the coding challenges on the provided inputs previously sent to Runtime from Dawn/Shepherd
+* `DEVICE_DATA`: Sent to Dawn at a predetermined refresh rate (currently 20 Hz) so that Dawn can update their peripherals panel with the most recent reported state of the Lowcar devices currently attached to Runtime
+* `LOG`: Sent to Dawn for displaying in the Dawn console; these include Runtime errors, student code errors which generated Python tracebacks, as well as output from `print` statements in student code
+
 ### TCP
 
 TCP is a stream-based protocol, so there is no built in way to determine when a message ends. As a result, we designed a custom messaging scheme where the first byte we read will determine the message type. The next two bytes are the length of the Protobuf message. Then we read that number of bytes from the stream. We can then convert those bytes into the designated message type using `protobuf-c`. This message reading is done in a loop inside `recv_new_message` in `tcp_conn.c`. From there we can take the corresponding action.  Each message type has a corresponding action. RUN_MODE and START_POS simply update auxiliary shared memory.
