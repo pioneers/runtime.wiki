@@ -9,6 +9,7 @@
 - [Executor](https://github.com/pioneers/runtime/wiki/Executor)
     - [Student API](https://github.com/pioneers/runtime/wiki/Student-API)
 - [Shared Memory Wrapper](https://github.com/pioneers/runtime/wiki/Shared-Memory-Wrapper)
+    - [Shared Memory UI](https://github.com/pioneers/runtime/wiki/Shared-Memory-UI)
 - [Logger](https://github.com/pioneers/runtime/wiki/Logger)
 - [Lowcar](https://github.com/pioneers/runtime/wiki/Lowcar)
     - [Lowcar Protocol](https://github.com/pioneers/runtime/wiki/Lowcar-Protocol)
