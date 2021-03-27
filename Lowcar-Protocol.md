@@ -52,7 +52,7 @@ A ping is a message with no payload. It is sent by the speaker to the listener t
 ## Acknowledgement (ACK)
 A one-time message sent by a lowcar device to dev handler, containing information uniquely identifying the device. It is sent by the lowcar device when it receives its very first `PING`. The device is "disabled" until it sends an `ACK`. <br>
 **Direction**: Lowcar --> Dev handler <br>
-**Payload Length**: 12 Bytes <br>
+**Payload Length**: 10 Bytes <br>
 **Payload**:
 
 |        |Device Type|Device Year|UID     |
