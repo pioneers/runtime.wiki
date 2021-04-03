@@ -11,6 +11,7 @@
   - [2.9. Combining ncurses with shared memory polling](#29-combining-ncurses-with-shared-memory-polling)
 - [3. Conclusion](#3-conclusion)
 - [4. Appendix: Attach mode](#4-appendix-attach-mode)
+- [5. Appendix: `endwin()`](#5-appendix-endwin)
 
 # 1. Motivation
 The shared memory UI (or "shm ui") is a program that displays a live view of Runtime's shared memory. This means the user can see in realtime whenever something in shared memory changes, including the state of devices, user inputs, and the run mode. The shm UI is a handy debugging tool and may be the first thing to check when the behavior of Runtime needs to be verified.
@@ -171,3 +172,6 @@ A more complete guide to ncurses can be found here: https://tldp.org/HOWTO/NCURS
 
 # 4. Appendix: Attach mode
 If the UI is ran without arguments, we initialize shared memory so other Runtime processes can use it. When the UI is killed, it destroys shared memory. Sometimes, shared memory is already initialized, such as when we use `systemd` on the Raspberry Pi. In this case, we pass an `attach` argument, which tells the UI to not create shared memory and exit without destroying it. This makes the state of shared memory independent of the lifetime of the UI process.
+
+# 5. Appendix: `endwin()`
+If UI process needs to be stopped or exited, you *must* call `endwin()` before exiting, even if it's due to an external signal. Without a call to `endwin()`, the terminal will be messed up. In this state you won't be able to type in the terminal or do anything useful--to get out of this nasty situation, you'll need to close the terminal completely.
