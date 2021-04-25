@@ -2,7 +2,32 @@ The student API is the set of all functions that the students have available to 
 
 # PiE Student API Documentation
 
-_As of January 14th, 2020_
+_As of April 25th, 2021_
+
+- [Glossary](#glossary)
+- [`Robot` Class](#robot-class)
+  - [`Robot.get_value(device_id, param)`](#robotget_valuedevice_id-param)
+  - [`Robot.set_value(device_id, param, value)`](#robotset_valuedevice_id-param-value)
+  - [`Robot.run(function_name, args...)`](#robotrunfunction_name-args)
+  - [`Robot.is_running(function_name)`](#robotis_runningfunction_name)
+  - [`Robot.sleep(seconds)`](#robotsleepseconds)
+- [`Gamepad` Class](#gamepad-class)
+  - [`Gamepad.get_value(name_of_input)`](#gamepadget_valuename_of_input)
+- [`Keyboard` Class](#keyboard-class)
+  - [`Keyboard.get_value(name_of_key)`](#keyboardget_valuename_of_key)
+
+## Glossary
+- Run Mode: One of `IDLE`, `AUTO`, or `TELEOP`.
+  - `IDLE`: Robot is stopped and no code is being executed.
+  - `AUTO`: `autonomous_setup()` and `autonomous_main()` are executed as described below. Using `Gamepad` and `Keyboard` are invalid.
+  - `TELEOP`: `teleop_setup()` and `teleop_main()` are executed as described below. Using `Gamepad` and `Keyboard` are valid and encouraged.
+    - Note for Spring 2021, `Gamepad` is not allowed!
+- Setup functions: `teleop_setup()` and `autonomous_setup()`
+  - When `AUTO` begins, `autonomous_setup()` is called once.
+  - Same applies to `TELEOP`.
+- Main loop functions: `teleop_main()` and `autonomous_main()`
+  - During `AUTO` and after `autonomous_setup()` completes, `autonomous_main()` is repeatedly called until the `AUTO` run mode comes to an end.
+  - Same applies to `TELEOP`.
 
 ## `Robot` Class
 
@@ -22,31 +47,67 @@ This function is useful for checking the state of certain parts of your robot wh
 * KoalaBear
 * BatteryBuzzer
 
+Available for Spring 2021:
+* LineFollower
+* KoalaBear
+
 ### `Robot.set_value(device_id, param, value)`
 
 The `set_value` function sets the specified value of the specified param of the device with the specified `device_id` (which is of the form `<device_type>_<device_uuid>`).
 
 * `device_id string` - the ID that specifies which PiE device will have its parameter set
-* `param string` - identifies which parameter on the specified PiE device will be set to the provided value. Possible values depend on the specified device. Find a list of parameters that can be set for each device on the [lowcar devices page](https://github.com/pioneers/runtime/wiki/Lowcar-Devices).
-* `value <int, float>` - a variety of inputs depending on the specified device and parameter which change the value of the parameter
+* `param string` - identifies which parameter on the specified PiE device will be set to the provided value. Possible values/parameters depend on the specified device. Find a list of parameters that can be set for each device on the [lowcar devices page](https://github.com/pioneers/runtime/wiki/Lowcar-Devices).
+* `value <int, bool, float>` - the value to set the parameter to
 
 This function is useful for changing the state of certain parts of your robot while it is driving. For example, calling this function with a KoalaBear's ID, the parameter `“velocity_a”`, and the value `-1.0` would result in the motor attached to the KoalaBear to spin backwards at full power. Possible devices include:
 
 * ServoControl
 * KoalaBear
 
+Available for Spring 2021:
+* KoalaBear
+
 ### `Robot.run(function_name, args...)`
 
-Executes another function with the list of `args` passed into the function as inputs. The function specified by `function_name` is run at the same time as the main loop.
+Executes another function with the list of `args` passed into the function as arguments to said function. The function specified by `function_name` is ran simultaneously and independently from the setup functions and main loop functions. This is also known as "spawning a thread."
 
 * `function_name`: the name of a function in the student code which will be run simultaneously with the main loop
 * `args...`: this is a list of zero or more inputs, which will be passed to the `function_name` specified previously as arguments (inputs)
 
-Any function can be run simultaneously with the main loop with this function. Beware of putting this function in the main loop code, as this will cause the function to be run many, many, many times simultaneously and break the onboard computer. Runtime has some safeguards in place to prevent this from happening and will shut down the student code if it tries to do this.
+This will run the specified function in the background until the function returns, or when the run mode changes (whichever is first). You may want to use `Robot.run()` in `teleop_setup()` or `autonomous_setup()`. For example, if you want a function `arm_code()` to control the arm that runs at the same time as `teleop_main()`, call `Robot.run(arm_code)` in `teleop_setup()`:
+
+```
+# Example that uses arguments with Robot.run()
+def counter(start, should_print):
+    i = start
+    while True:
+        i = i + 1
+        if should_print:
+            print("Counter is " + i)
+        Robot.sleep(1)
+
+def arm_code():
+    while True:
+        # Control arm
+
+def teleop_setup():
+    # Execute functions counter() and arm_code() during teleop_main()
+    Robot.run(counter, 42, True)
+    Robot.run(arm_code)
+
+def teleop_main():
+    # Wheels code
+```
+
+Note that it's invalid to have multiple instances of `Robot.run()` on the same function at the same time. It's very unlikely you will ever need to do this... please! If, for some reason, you want to call `Robot.run()` multiple times on the same function, use `Robot.is_running()` to check if the previous `Robot.run()` is finished.
+
+Note that unlike previous versions of the API, this does not involve the use of `async` or `await`.
+
+Note that there is a maximum number of functions that can be run with `Robot.run()` at the same time. Additional calls will do nothing and print a warning. As of this writing, the maximum is 8. This may be changed but this is in the right ballpark.
 
 ### `Robot.is_running(function_name)`
 
-Returns a boolean value (`True` or `False`) indicating whether the specified function is still running.
+Returns a boolean value (`True` or `False`) indicating whether the specified function is still running. In most cases, you will not need to use this function.
 
 * `function_name`: the name of a function defined by the student that may or may not have been run using `Robot.run`
 
@@ -56,7 +117,7 @@ Pauses the execution of the current function for the specified number of seconds
 
 * `seconds`: the number of seconds to pause the execution of the current function for. 
 
-Changing modes in the middle of this function will cause all execution to stop, as it should. It should be emphasized that calling `Robot.sleep` in one function does not cause any other function that is being run by `Robot.run` or the main loop to pause. Only the instance of the function that is executing the call to `Robot.sleep` will pause execution.
+It should be emphasized that calling `Robot.sleep` in one function does not cause any other function that is being run by `Robot.run` or the main loop function to pause. Only the instance of the function that is executing the call to `Robot.sleep` will pause execution. It is highly recommended to not use this function in the setup functions or main loop functions--only in functions executed by `Robot.run()`.
 
 ## `Gamepad` Class
 
@@ -64,7 +125,7 @@ Changing modes in the middle of this function will cause all execution to stop, 
 
 Returns the state of a button or joystick of a connected gamepad.
 
-* `name_of_input string`: identifies which button or joystick value will be by returned
+* `name_of_input string`: identifies which button or joystick value will be returned
 
 This function is useful for checking the state of buttons or joysticks of your gamepad or controller. For example, calling this function with `”button_a”` would result in `True` if the A button is pressed down and `False` if it is not.
 
@@ -95,7 +156,7 @@ This function is essential for controlling your robot with the gamepad. The poss
 Users should be careful to distinguish between values such as “l_stick” and values such as “joystick_left_x”. “l_stick” returns whether the joystick has been depressed like a button. “joystick_left_x” returns how far the joystick is moved on the x-axis.
 
 When a button is passed in, this function returns a boolean value: `True` if the button is pressed, and `False` if the button is not pressed.
-When a joystick is passed in, this function returns a floating-point (decimal) value between -1.0 and 1.0, which correspond to the extremes of movement for the given joystick.
+When a joystick is passed in, this function returns a floating-point (decimal) value between -1.0 and 1.0 (inclusive), which correspond to the extremes of movement for the given joystick.
 
 ## `Keyboard` Class
 
