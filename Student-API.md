@@ -2,7 +2,7 @@ The student API is the set of all functions that the students have available to 
 
 # PiE Student API Documentation
 
-_As of April 25th, 2021_
+_As of June 17th, 2021_
 
 - [Glossary](#glossary)
 - [`Robot` Class](#robot-class)
@@ -30,6 +30,8 @@ _As of April 25th, 2021_
   - Same applies to `TELEOP`.
 
 ## `Robot` Class
+
+The `Robot` class has 1 public member `start_pos` which will be a string of either `'left'` or `'right'` signifying what the robot start position is.
 
 ### `Robot.get_value(device_id, param)`
 
