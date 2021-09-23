@@ -1,6 +1,7 @@
 ## [Home](https://github.com/pioneers/runtime/wiki)
 - [Runtime](https://github.com/pioneers/runtime/wiki/Runtime)
 - [Project Conventions](https://github.com/pioneers/runtime/wiki/Project-Conventions)
+  - [Code Style Guide](https://github.com/pioneers/runtime/wiki/Code-Style-Guide)
 - [Troubleshooting](https://github.com/pioneers/runtime/wiki/Troubleshooting)
 
 ### Components
