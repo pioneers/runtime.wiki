@@ -4,6 +4,8 @@ We use Github Issues to track what we're doing and future initiatives to take up
 
 # READMEs, the Wiki, and Documentation
 
+The images that are linked in the Runtime wiki are all in [this google drive folder](https://drive.google.com/drive/folders/1YbCEnSmE7lYsyylcaDjaS72fu2tM6ruc?usp=sharing).
+
 Each major section of the code has it's own README, but READMEs shouldn't be too verbose. They should contain:
 * Brief description
 * Expected behavior
@@ -14,7 +16,7 @@ Each major section of the code has it's own README, but READMEs shouldn't be too
 
 Any further explanations or discussions about design decisions should be in the corresponding Wiki page (which is part of the reason why there is so much information here).
 
-If you feel that a diagram is necessary to explain your code, or if modifications to existing diagrams are in order, images should be added to the `/docs` folder in the repo and linked from the wiki. We encourage the use of images! (An image is worth a thousand words!)
+If you feel that a diagram is necessary to explain your code, or if modifications to existing diagrams are in order, images should be added to the [Google drive folder](https://drive.google.com/drive/folders/1YbCEnSmE7lYsyylcaDjaS72fu2tM6ruc?usp=sharing) linked from the wiki. We encourage the use of images! (An image is worth a thousand words!)
 
 # Git
 
@@ -39,7 +41,7 @@ We do work in two-week cycles. At the beginning of each cycle (or "sprint"), eve
 
 # Coding Style
 
-See our official style guide in `docs/style_guide.c`
+See our official style guide on the [style guide wiki page](https://github.com/pioneers/runtime/wiki/Code-Style-Guide).
 
 The style guide is nit-picky and pedantic, we know. However, it really helps when everyone follows the same conventions throughout the entire project, to make it easy for people seamlessly transfer from working on one part of Runtime to another part. The whitespace conventions in particular help ensure that all of our code looks consistent on Github (some text editors display things differently than Github by default, so when multiple people work on the same file on text editors with different settings, the code ends up looking wonky on Github).
 
