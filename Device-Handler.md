@@ -1,3 +1,4 @@
+# Table of Contents
 - [1. Overview](#1-overview)
 - [2. Hotplugging](#2-hotplugging)
   - [2.1. Detecting New Connections](#21-detecting-new-connections)
@@ -90,8 +91,7 @@ When we decide to stop communicating with a device (See [Detecting Disconnected 
 ## 3.3. Sender
 After the Sender is broadcasted to work, it continually
 - Checks if there is new data in shared memory to write to the device (i.e. a command). If so, package a `DEVICE_WRITE` and send it,
-- Sends a `PING` at the specified `PING_FREQ` time interval,
-- Checks if subscription requests in shared memory have changed. If so, package a `SUBSCRIPTION_REQUEST` and send it, and
+- Sends a `PING` at the specified `PING_FREQ` time interval, and
 - Checks if this thread was asked to be cancelled. If so, cancel this thread. Note that we disable thread cancellation at any other point, to ensure that we won’t get cancelled while sending a message.
 
 ## 3.4. Receiver
