@@ -66,8 +66,3 @@ To prepare messages for sending, we essentially do the above but in reverse. We 
 UDP is a packet-based protocol, and so we can just send/receive one packet at a time. Since the receive and send streams only contain one message type (only `DEVICE_DATA` is sent over UDP; only `INPUTS` is received over UDP), we don't need to specify the message types that are received. In other words, the payloads of the UDP packets that are sent and received do not contain the three-byte header that is necessary on the TCP connections. 
 
 We have two threads: one to receive the input data and another to send the device data. To know where to send the device data, we first wait to receive some input data from Dawn (either Gamepad or Keyboard data). Then when both threads run, `recvfrom` will update the UDP client address if it ever changes. 
-
-### Challenges
-(_*The following section will be deprecated soon*_)
-
-The challenge inputs and outputs are communicated with the executor using UNIX sockets. These sockets don't use the IP protocol like the other sockets, but instead some UNIX protocol. This is often called an interprocess communication (IPC) since it is a tool to talk between processes. The `net_handler` will send any challenge inputs it receives to the socket and then begins the `CHALLENGE` mode. Once the executor finished running the challenges, it will return the results as C strings in the socket. The `net_handler` will then read this and package this into a `Text` protobuf to send to the TCP client. An important thing to note is that starting the challenges and receiving its results are asynchronous and the `net_handler` will send the results whenever they are ready. 
