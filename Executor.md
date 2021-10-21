@@ -2,7 +2,7 @@
 
 This `executor`'s jobs is to understand the student API and execute the student code using the corresponding Runtime functions. This process is probably the most delicate and had the most design changes as it has to accommodate any type of student code. To understand the executor properly, you need to first understand the [Python C API](https://github.com/pioneers/runtime/wiki/Python-C-API) and our [Student API](https://github.com/pioneers/runtime/wiki/Student-API).
 
-![Flow Chart](https://github.com/pioneers/runtime/blob/master/docs/Executor%20Flow%20Chart.png)
+![Flow Chart](https://lh3.googleusercontent.com/fife/AAWUweXYOEOcWuW5X6hsXCQ6WCiKieX2z0G0Z58oTbjeI69fQTL0pxHoKoooh90gMHnNBEvR8lnwl8m1m4D_hhYgQLj2YYowAUM92xbkD6LVU5_lzjsjgDYJse6EXKjC1mykwdhYI_dlyej0k-jY3j5Olv9Ln9Sl2MUMqBE_aElPA51B6QP-JSbDeCc2z2bD_nCKkyHZ-pTeaHZyHqdX2rI9xggKSnzpjSnluPcq-sQOoxRO_tlmGs4wm9XGJJxRMmQiq33Ni1_T0BrD0sHfygFEK-cpveC-chrPdkjvFH258bFS5Ci1X4cfVnKfik57pEtMZk4ogi8IImcoP2HOjFPN_O14-JiEp7sd9Ht97g9SIQtKA3dZiL3i6qoKyqCH_wJjvWNe9NFl__kZ7OxlBRhVs9jI21pFshSB_zvVQFHwKy_0MY5ZrNcrac_c7dGtln9mCtnqufcglfDkat202QonvbGsqFANJd89XQRyFL4k7wrLgoxqKLi289-zs65HKjxkrrWmiMrwIUZwkravEknYNR3DtfJjGjj1KqhjOCiYu6uThhoXflFQcBmVOcEAFB7UDULgtYDVj4p78X4CAJ-bCgH9e50yJElWv9lheCzdx5gE2LoFq_mToFeCHJkHp_eP-9ddmI8F6tb0i0H-PQKeOwjLCoE0aA1Nkxo0ywn9d-0tegwLNe7hEUor258QHxbYfJQ3u1d-sXYqc9F51YG9SxezdrK-bVbYQw=w2480-h1336-ft)
 
 ## Details
 
