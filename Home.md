@@ -4,4 +4,4 @@ Welcome to our Wiki! If you are a new member, first check out the [Runtime](http
 
 High-level diagram of Runtime (Right click and open in new tab to zoom into image):  
 <br />
-![Runtime-Diagram](https://github.com/pioneers/runtime/blob/master/docs/Runtime-Diagram.png)
+![Runtime-Diagram](https://lh3.google.com/u/0/d/1AOCiykS437lRXObJfnzeZUm6_RIsFtnq=w2480-h1336-iv2)
