@@ -4,7 +4,7 @@ We use Github Issues to track what we're doing and future initiatives to take up
 
 # READMEs, the Wiki, and Documentation
 
-The images that are linked in the Runtime wiki are all in [this google drive folder](https://drive.google.com/drive/folders/1YbCEnSmE7lYsyylcaDjaS72fu2tM6ruc?usp=sharing).
+The images that are linked in the Runtime wiki are all in [the `runtime-docs` Github repo](https://github.com/pioneers/runtime-docs).
 
 Each major section of the code has it's own README, but READMEs shouldn't be too verbose. They should contain:
 * Brief description
@@ -16,7 +16,7 @@ Each major section of the code has it's own README, but READMEs shouldn't be too
 
 Any further explanations or discussions about design decisions should be in the corresponding Wiki page (which is part of the reason why there is so much information here).
 
-If you feel that a diagram is necessary to explain your code, or if modifications to existing diagrams are in order, images should be added to the [Google drive folder](https://drive.google.com/drive/folders/1YbCEnSmE7lYsyylcaDjaS72fu2tM6ruc?usp=sharing) linked from the wiki. We encourage the use of images! (An image is worth a thousand words!)
+If you feel that a diagram is necessary to explain your code, or if modifications to existing diagrams are in order, images should be added to the [`runtime-docs` Github repo](https://github.com/pioneers/runtime-docs) linked from the wiki. We encourage the use of images! (An image is worth a thousand words!)
 
 # Git
 
