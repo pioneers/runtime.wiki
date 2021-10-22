@@ -58,7 +58,7 @@ The logger uses a FIFO pipe to facilitate logging to the network. Every process 
 
 One property of FIFOs is that by default, attempting to open a FIFO for writing without a read end will cause the call to `open` to block until a read end is opened. This is a problem for us though, since the only reader of the FIFO pipe is the thread in the network handler managing the connection between Runtime and Dawn. That thread is only spawned when Dawn connects to Runtime, and that requires Runtime to be up and running for that connection to occur. Therefore, when each process initializes the logger, we have to open the log FIFO in write-only and non-blocking mode with the flags `O_WRONLY | O_NONBLOCK` in order for the call to `open` to return immediately and the setup routines for all the processes can continue to boot up Runtime.
 
-Below is a state machine diagram detailing how the log FIFO moves from one state to the next. The diagram is called `Log-FIFO-State-Machine` in the Runtime documentation folder.
+Below is a state machine diagram detailing how the log FIFO moves from one state to the next. The image can be found at `runtime-docs/Log-FIFO-State-Machine`.
 
 ![Log-FIFO-State-Machine](https://raw.githubusercontent.com/pioneers/runtime-docs/master/Log-FIFO-State-Machine.png)
 
