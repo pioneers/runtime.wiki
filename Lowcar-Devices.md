@@ -6,7 +6,7 @@ These devices are part of the students toolkit. I would recommend playing around
 
 ## **Dummy Device**
 
-![DummyDevice](https://lh3.googleusercontent.com/fife/AAWUweWYvy2oBrCr5TGytioDEkZY35Btk2sodaqRbOkMfNao2f5Iwmm3rQEGHd612Zx3vmxq4O_bsddxBQZzAyczBcHisN8BhnGf_zvgnTdrHX8zgpddn4efmW-cw2bpy7rk-ywEPeSxAZWTC01Qlk_cZB5keXEYJ_6LwL5jYoHKHA7CRmDtR14HjSiscy0a5pMjPEb1SySp7cg2u2XzLWrDJukmve0KNIuaMCRdpawPqvk4Uzi7J86d1rLfJay7npC1fivXxGTV9LYn6aF5NBfN3gEaKzO2Al11Y_oFCcHZ8fTDOjgQ2Jx3Qnr1N7f_ZnL20lHxWMQKucoL0vWNWAH26Hd7fTZHYA70W6gzKghAgST-wGm0YSL739ijEwAPjTryhPGy8PSzaIIvIeLluxgiDJYCFr_7Tz59mg5yPMTVKGNtQAoQIHKw7mxv3zWXG753C12OjH-y92ZKkUWHKpkbUeFixTOBP4_TnaqR0-DeBpfR44J7W6jpADCvOy2zzDZcxfxP96Zu4w8j5-zrOurZiRExdoTUyINvXkUrByv87QCEWjM97x_Ok21rxnhMyVEFoPb3FEjaRSYhiXamuCBLwIL386OpI6Rnuyr5crLH-IoQ9xw96zuWF2KDnUxHiq4CsvwhfhGlqS77mX6ywQO1eehvLa3LwlPYnCDH3LKAWVr_jCCduNEhR1FiPFkB7BJGeUOJEnNmdACMxkaf_mLduGZVcPMLAKhkzqk=w2480-h1336-ft)
+![DummyDevice](https://raw.githubusercontent.com/pioneers/runtime-docs/master/device-pics/DummyDevice.JPG)
 
 | Name     | type  | Readable| Writeable |
 |----------|-------|---------|-----------|
@@ -32,7 +32,7 @@ This thicc boi is as the name implies, a dummy device with no advanced functiona
 
 ## **LIMIT SWITCH**
 
-![LimitSwitch](https://lh3.googleusercontent.com/fife/AAWUweXKzPFUl0XIPHuvGIU3HlDs9iU-iCFcJf3PYkpqO0E_5CeUwDFDSRs2XMNQw4S9RHZlyXe0K_AMlgxTiJWayj16vx1yBlMsRwyy_HN5KgNa6uXgnFuYsvxR_vZ5PTCGr43rFRN3ud4HxTwjS4QbYeM2Y3ZRmuqnroxLIdyLo2HF6bFysE-Do1cjFIpHLxw-WmL6n8jE0JHRwlrR5MZcwJ3OGzbTwkWpUfOUhvNOpgMOUHbQhFTj2uHTATNw2I0oPUl0IW6ESqhGtS6B2dgY5z7D3TxBzrpSV8tyX2YjaisesUOM2_iyE86xD4gg9UUeuPVSbsBisldtoSNt89H6zoLzX1pP4bzv30qaZdS8Wk9dcEjKW3jQlChcIMHsxR_43_uJ3luH6PR24AAQnCHLVY_AHUruvN_TfViVXAHvEFdPengBCRu_BqE5wS-aKhzApIhpVK5BZvCVxXCSga92Cpkw-W6jVCgEUhPl979IE4HfVngUVVpqtsCGojWyWgpnFDKuF5wFKfQEfkShtPviZ9SiwAy3ASk_qNIPmRbtLw_MQCmpLaTfd5Qfgv-f_HorKQgR5AvY2cJjbYwK7KrJ88cvSg-rXmbvCw3glBh8cXHNCnlN5ZqOtNy8VMw2HL2gcoRmsJhY3muG3huQVroGeZtjHzQ1r0Xh4bByXB20-1ApxvPNTO9h-fF3j1sE5Rf_3ARAaCvSfyYdQ7LPmntWFuob_-LE7-yPb7M=w2480-h1336-ft)
+![LimitSwitch](https://raw.githubusercontent.com/pioneers/runtime-docs/master/device-pics/LimitSwitch.JPG)
 
 | Name    | type | Readable| Writeable |
 |---------|------|---------|-----------|
@@ -47,7 +47,7 @@ Each switch has a boolean, read-only value that changes depending on whether the
 
 ## **LINE FOLLOWER**
 
-![LineFollower](https://lh3.googleusercontent.com/fife/AAWUweVEMSh7LfD8nZZw97rq918gLBJXwlSDnesBJAEo-AFsLdWBeO1GOgKUBDk4Lu4pSWsfVOJYHThhIGYUDwwYBLi4ppfwklmVXevKoJDUDteRvYafI276ZYTz5JSeXyLMF8Ls5nulSorGL8NSA-j5NJKEURriv-a6WlW4l1pZdQo68g9vH3DDK-63bRqJkEfV96b3Sj0H3bB2cat23QjAMk4O2_2POlCURhaQfUQGqvWPyZ3mEiiYKEWK6QCNl1hGxoO7fplgmWKHYCU1rw6MBkQpcIwg-Ey7_tL_2DRzCBSn21ePgWhRxIjoWa2xeqUfd8UqIEhl63RFTA-za9JbnxVQsDU_2ogHv6Tn8rhA6tf5SgqFmQ0Q2XxbeR4YaHG6LJwnV2sUxXySseq0vCgTCxMvJ-aWx0ts6-FTen30LxurvjxfnVFyMlX8dYpWggcl6o8tQcV6zpk1-KI7eXjvhYAuN92DTok2VjWHAgHVv5HaduAidk2jZFWZeorwwX1OnKemfq5bRgJNapoe0nFv1Z5mzcQatIYHnzM56WBk2SWNollKsh_szpI0h4sQzAvogEE2ILTQptJKu-e9-mFxcJaaTxUvBXOxznJRqXDcXwNrBAZO29uOU9S56cvOqhKQnYq-tSFKc0r76Y-PLJn7TrdZY0OdvvQwbDmg7OW7AgeKAKPuSjhmPcHu0fROoaRNLS5BNplBwaKew1SfOpq0MHCExIiO7oPgZRY=w2480-h1336-ft)
+![LineFollower](https://raw.githubusercontent.com/pioneers/runtime-docs/master/device-pics/LineFollower.JPG)
 
 | Name   | type  | Readable| Writeable |
 |--------|-------|---------|-----------|
@@ -94,7 +94,7 @@ Lastly, we have the `v_batt` parameter which is essentially just the `v_cell3` p
 
 ## **Servo Controller**
 
-![ServoControl](https://lh3.googleusercontent.com/fife/AAWUweWx7HQWW1sNoZLSPWI-AUgekg6rbgGlpf34Gb98oCMbLvOQbtrhdvOnxQ2S7iuzmNxEJvAkGkLka9lkjdQ2eyjSkasYZHFm_NTB_Yj_LPw1ZuCaG4BWyVCIhcCMBG3FoU7Ll0u6PMUGL0e224W_HfvyQ-55L1UGH44qJIPsRgTddGMV1n9xsVrX9Mk8hLQf5hYfehLDQKKOxj06h2IWLlvJ2MOojqsjp7MVzbNhqHFDt5YXTyItDv_8t5cwRPcLoKCX48WiMYX2VOuDYIViWDJyg9ejBTN675fdjQ1rIrHEVpV82QsuLKAP7ZFk4g3RbVQHYfH6IMznEuUEdxIGa1LXiCOyhSBCGhsmiKxDujzNUEJoy69nu4Klh38YYxQN-RYnYsHsW-Ntwaz4GPC2Co8gfzooz6ZE55vZHCboavakp0vNq77ye0aVtd2bI770R0uWc7Qs8sxQVezcVVK7u-xYWo1KLV94VLBFBT1IgYZ1-H086uzfTbIRJST6GmEfnOlh2MR2Z__Y6XmAxnqnE_-3od1y2WPub4y1Ss8SiUEW_6fH6zg-sRJ9LtRjg8zv0JELMQGJ4KlQm9TqL5FaYR14Z5QXTlOji15t7xDVV06iwRgrn-s4s90VMxT0OIXpx9thSFfhK3VZnTGiARjckjp-bJNC_6yM6t1NIgDNrF4yNoeKnYdT-zxoL1mCCLj-EauohGzqC7968ylFAdpsA_7hOz_efntuaXQ=w2480-h1336-ft)
+![ServoControl](https://raw.githubusercontent.com/pioneers/runtime-docs/master/device-pics/ServoControl.JPG)
 
 | Name   | type  | Readable| Writeable |
 |--------|-------|---------|-----------|
@@ -108,7 +108,7 @@ Both servos, `servo0` and `servo1`, serve as parameters to the servo controller 
 
 ## **Polar Bear**
 
-![PolarBear](https://lh3.googleusercontent.com/fife/AAWUweUW-4HNFkVTfGHv0YmDLM8YCQzVV5gYBYwFCePWxeXeQhB3OZ8v3ITuHgAjIa1NrFsf4H9gq2hhC9qojdJJcp22kfX81zJaJet7TxBeQQ1ym7G-dQABy3Krcg1zJSIJDZ51er8WexrIgNicZqlcgG8ghmrB1R73FETSyo1XsuXebUjwl9vLKE0Klgtf1dnmIkb32JHLu4J4hBC_KOA7fgcK3z9LpSiYMBVcF0kyE4Gmbs-o3vxM3yUM5xjmdk6O0UpwBkUOKcQe52-u8MUzpWam01dRWkJPibYKw2X6EkZDdS9nKe_ZbWYaX8j903zyu4tESEJHm7S5TMfeMrryCSfTzyy8Ww2eh1FP5zp9J3U4cPY2bt6bKq1MRXB2iYc3kJBWNsexl6UARdvhp5VAwZfc1s6CZ9ASm_TQDO2yQGYsYw9MDfy_kM6DPGGiqKzmlkusU8sovNHQtbYX2hIhYbOFAJ4jolyLI8OLAy5ID5ewnNMQHbX-7G8inJ5dwpomzyDJ0g4BzCB9XUVUbOsEVxjNIVFHB1bEiKdklTXLkvs0Iz57fqhKaBhiaK4ssAfEwsEfTL5Cep8E6sLXSyjtgs86-kTdBbI2qUtWMgMQMv26CZj32Sxu0fsrJ5XcaSSHGnNDQcFPO3fe34zYjMETCp-mta90ZPfe5yNf2GuwOUsIOJSLJdVtrf3Af-Nw_GSaP9F3SYcaxRkR_VzD-illbNGwUSMICg-gZsg=w2480-h1336-ft)
+![PolarBear](https://raw.githubusercontent.com/pioneers/runtime-docs/master/device-pics/PolarBear.JPG)
 
 | Name          | type  | Readable| Writeable |
 |---------------|-------|---------|-----------|
@@ -140,7 +140,7 @@ When the sensor is too close to an object, the IR sensor kicks in to notify the 
 
 ## **KoalaBear**
 
-![KoalaBear](https://lh3.googleusercontent.com/fife/AAWUweWbRAWWYY5YcivFEZWcCEj5wjE9A0LFk5Sn8TEk-75NsFrpV00bxeb6-EaC_ByqH8RYTKc6Ss2BnKVj8_TMse8JdPHX_imxXe0iN4lSs2l7VjuAGwDM0vPh5hklJrjVSQI7TXarqhj9hyDbABWryU-x_x3AutIPeX_3MJgHTkHyDX6KU5NVIWDQlglf3KYfpthQ5mJr4ItK5bwQN3bjSJEoeVeeisg112d2R9j747Rogi5Eh0y7dIa57Wt2hIuvYskOIGJ-xGylK-1C2Lf3Nwbk6P8FCigghDWulwQxDjShdgA765qPGoo58ov7BwjwkXyAX7aG2VCh3DOS2gTVtwuiGHE6duM4x41I5zhubJbMrtaunR0rD3z7dqhK4GOmI0VS5JnB2TNBj0nLLb2pRt9NpSYfOKtxgFAEfWNn7-OzO2R4ql1_AUyGoLDl6Dvt-32nj-B9GbnafgocLdSvKu16EtA0rMdNPC-aeru6dwYvFv1byfgYpfG6qHXLjnhNlfyW5I_B7ACZRw4KKShAVVa_elWV4vDsTyQ60L5uG0jOQOZb15HgI4P9PB9RU3TvkLDC8WqAu6Q3TZk_k2153oaTZea58_FVZ8DfuGp9vUL7FQclyi-dbclw6QZnOH_dt7DVF7oXyZEGcqAH5FjnO0DN8SJ3a7SpFm1rZYXOQ2A-eE7JaG1sTT3I35ucJrYnWeA32xglI6et_ZvID-UnZ4Zp9RwYAE-00jc=w2480-h1336-ft)
+![KoalaBear](https://raw.githubusercontent.com/pioneers/runtime-docs/master/device-pics/KoalaBear.JPG)
 
 | Name          | type  | Readable| Writeable |Default Value|
 |---------------|-------|---------|-----------|-------------|
@@ -228,7 +228,7 @@ This device continuously sends random bytes. It does include the delimiter, 0x00
 | FLIP_FLOP  | BOOL  | 1       | 0         |
 | MY_INT     | INT   | 1       | 1         |
 
-This virtual device acts low a `lowcar` device with a few parameters. The three out of the four are read-only parameters and the fourth one is a readable and writeable parameter. Upon each action, the device modifies its read only parameters. Its read only params cover all possible parameters in a `lowcar` device, ints, floats, and bools. This device is ideally used for sanity checks to make sure that `dev_handler` and `lowcar` are both properly functioning. 
+This virtual device acts like a `lowcar` device with a few parameters. The three out of the four are read-only parameters and the fourth one is a readable and writeable parameter. Upon each action, the device modifies its read only parameters. Its read only params cover all possible parameters in a `lowcar` device, ints, floats, and bools. This device is ideally used for sanity checks to make sure that `dev_handler` and `lowcar` are both properly functioning. 
 
 
 ## **GeneralTestDevice**
@@ -268,6 +268,6 @@ This virtual device acts low a `lowcar` device with a few parameters. The three 
 | PURPLE_BOOL     | BOOL  | 1       | 1         |
 | YELLOW_BOOL     | BOOL  | 1       | 1         |
 
-Exactly like a SimpleTestDevice but exercises all 32 parameters. Just like SimpleTestDevice it is an assortment of int, float, and bool values. The first 16 parameters are all read only and are changed upon each device action.
+Exactly like a SimpleTestDevice but exercises all 32 parameters. Just like SimpleTestDevice, it has an assortment of `int`, `float`, and `bool` values. The first 16 parameters are all read only and are changed upon each device action.
 
-The names of the 16 read-only parameters describe what exactly is changing on each device action. The other 16 parameters are different types that the tests can write to and read from. This virtual device is used across many of our dev handler test.
+The names of the 16 read-only parameters describe what exactly is changing on each device action. The other 16 parameters are different types that the tests can write to and read from. This virtual device is used across many of our original `dev_handler` tests.
