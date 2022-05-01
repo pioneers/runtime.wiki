@@ -121,7 +121,34 @@ Crucially, in the `start` function, the parent calls `shm_init` after waiting fo
 
 ## `dev_handler_client` Quirks; Test Devices
 
-@levincent06
+dev_handler_client exposes functions to connect and disconnect *virtual* devices. This is useful because we want to be able to test dev_handler without connecting and disconnecting actual Arduinos (ex: automated CI tests). For example, we can write a test that (1) connects a virtual device, (2) verifies that it is properly registered in shared memory, (3) disconnects the device, then (4) verifies that the device is no longer registered in shared memory.
+
+Real Arduino devices are exposed as a "port", which can be interacted with like a normal file with `open()`, `close()`, `read()`, and `write()`. (Please read the dev handler wiki page!) There's no way to create a fake port in C. To create a virtual device, we instead leverage Unix domain sockets. While an Arduino device      appears as a file with path `/dev/ttyACM*`, we can create a socket with path `/tmp/ttyACM*` to represent a virtual device. The asterisk follows the same numbering scheme as `/dev/ttyACM*`. (Again, see the dev handler wiki page.)
+ 
+The process that uses the dev_handler_client function to connect a virtual device first creates the socket and waits for dev handler to recognize it as a device. Note that dev handler polls for both `/dev/ttyACM*` and `/tmp/ttyACM*`. Dev handler reads from and writes to one  end of the socket. The calling process then forks itself; the child process executes virtual device code specific to the type of virtual      device. This child process reads from and writes to the other end of the same socket that dev handler is reading from and written to. Remember that a socket has two ends; each end supports both reading and writing. Each end reads bytes that are written into from the opposite end. This child process communicates with dev handler through the socket using the lowcar protocol. 
+
+To replicate disconnecting an Arduino, the virtual device process is force-ably killed and the socket is removed.
+
+### Virtual Device Code
+While Arduinos are implemented in C++, virtual devices are implemented in C. This makes it easier to use these virtual devices in our test cases, which are also implemented in C. 
+
+Each virtual device file defines an enum of its parameters and a couple of functions that describe the behavior of that particular virtual device type. **The enum order should match the order of the parameters defined in** `runtime_util.c`! One function initializes the parameter values and another function describes how the virtual device's parameters change per action cycle. An action cycle is a specified interval at which zero or more parameter values change to mimic physical sensor values. 
+
+The aforementioned functions are passed to `lowcar_protocol()`, which takes care of communicating with dev_handler using the lowcar protocol.
+
+### Summary of Comparison
+
+#### Differences
+|| Arduino | Virtual Device |
+|---------|-----------|------------------|
+|File Type|Serial Port|Unix Domain Socket|
+|File Path|/dev/ttyACM*|/tmp/ttyACM*|
+|Device Language| C++ | C | 
+
+#### Similarities
+- Communicate using the lowcar protocol (either via serial port or Unix socket)
+- Dev handler recognizes removal of the serial port (or Unix socket) file as a device disconnect
+- File I/O functions on both sides. `read()`/`write()`
 
 ## `net_handler_client` Output Dump and Suppression
 
