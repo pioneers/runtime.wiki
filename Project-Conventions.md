@@ -31,7 +31,7 @@ Commit messages should span multiple lines. Most people are taught to commit wit
 - Removed INTERFACE_IDX (which was hardcoding)
 - Future: Maybe try every setting on every interface
 ```
-The tags we use are: `[DEV_HANDLER]`, `[NET_HANDLER]`, `[EXECUTOR]`, `[SHM]`, `[LOGGER]`, `[LOWCAR]`, `[SYSTEMD]`, `[UTIL]`, `[TEST]`, `[DOCS]`, `[BUILD]`, and `[MISC]`. Hopefully it's clear what these tags mean!! (It would be a problem if the tags were confusing...)
+The tags we use are: `[DEV_HANDLER]`, `[NET_HANDLER]`, `[EXECUTOR]`, `[NETWORK_SWITCH]`, `[SHM]`, `[LOGGER]`, `[LOWCAR]`, `[SYSTEMD]`, `[UTIL]`, `[TEST]`, `[DOCS]`, `[BUILD]`, `[FORMAT]`, and `[MISC]`. Hopefully it's clear what these tags mean!! (It would be a problem if the tags were confusing...)
 
 When finished with the feature on your branch, submit a pull request to the branch that you branched off from and request the review of relevant people. Only after someone has reviewed your code and approved the pull request should you then merge (or rebase) your code onto your branch's parent branch (most often `master`).
 
@@ -45,4 +45,4 @@ See our official style guide on the [style guide wiki page](https://github.com/p
 
 The style guide is nit-picky and pedantic, we know. However, it really helps when everyone follows the same conventions throughout the entire project, to make it easy for people seamlessly transfer from working on one part of Runtime to another part. The whitespace conventions in particular help ensure that all of our code looks consistent on Github (some text editors display things differently than Github by default, so when multiple people work on the same file on text editors with different settings, the code ends up looking wonky on Github).
 
-Luckily, most of the nit-picky things are **automatically formatted by our format script**, so right before you submit a pull request, make sure to run `runtime format -r -i .` from the top-level directory so that your code conforms to the formatting portions of the style guide (that command won't automatically add comments or add new lines in the proper places, however—you still have to do that!!).
+Luckily, most of the nit-picky things are **automatically formatted by our format script**, so right before you submit a pull request, make sure to run `./runtime format fix` from the top-level directory so that your code conforms to the formatting portions of the style guide (that command won't automatically add comments or add new lines in the proper places, however—you still have to do that!!).
