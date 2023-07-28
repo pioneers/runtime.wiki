@@ -32,7 +32,7 @@ With that said, we now see the need for the following design principles:
 * **Document, document, document**. As you can probably tell by the length and detail in this wiki, we take our documentation seriously. Mark your TODO items. Describe your functions. Name things well. Write and update READMEs and the wiki whenever possible. We need to document everything to make it easy for staff to onboard, and for seasoned staff to maintain and extend the code.
 * **Be Able to Log Anywhere**. Runtime has a logger that can send logs from anywhere within the system to a file, terminal, or over the network to Dawn if Dawn is connected. It is crucial that this logger be maintained, and for log statements to be added into the program wherever necessary (including in the Arduino devices). When a problem arises, staff must be able to turn on these logs, allowing them to see exactly what is happening in the system from somewhere, which enables efficient debugging.
 * **Consider All Possibilities**. Try to consider all the errors and situations possible. What should happen in each case? Should Runtime restart? Should it handle the error and continue as normal? Should it revert to some default behavior? This all helps make Runtime as robust as possible, helps us debug efficiently when Runtime crashes, and helps keep students happy when Runtime doesn't crash.
-* **Test, test, test**. The testing framework and continuous integration tool (Travis) is there for a reason! Use it! Document the behavior changes, write tests that demonstrate that the behavior of the system is as expected, etc.
+* **Test, test, test**. The testing framework and continuous integration tool (Github Workflows) is there for a reason! Use it! Document the behavior changes, write tests that demonstrate that the behavior of the system is as expected, etc.
 
 # Overall Structure
 
@@ -41,6 +41,7 @@ Runtime can be divided into a few neatly containerized parts:
 * **The Network Handler**: abbreviated `net_handler`, this is a process in Runtime, and is responsible for all communication between the Raspberry Pi and Dawn, and between the Raspberry Pi and Shepherd.
 * **The Device Handler**: abbreviated `dev_handler`, this is a process in Runtime, and is responsible for all communication between the Raspberry Pi and all the devices that are attached to the robot at any given time.
 * **The Executor**: this is a process in Runtime, and is responsible for running the student code that is uploaded to the robot from Dawn.
+* **The Network Switch**: this is a process in Runtime, and is responsible for getting the Raspberry Pi to switch Wifi networks on demand.
 * **The Shared Memory Wrapper**: abbreviated `shm_wrapper`, this is the tool that facilitates the efficient communication between the above three processes. Think of this wrapper as the "glue" that holds the three processes together, and lets them talk to each other.
 * **The Logger**: this is the tool that Runtime uses to gather all the logs generated at various places in the code (including by student code) and outputs them to a terminal window, to a file, to Dawn over the network, or to some combination of the three.
 * **The Device Code**: codenamed "`lowcar`" <sup>[2](#footnote2)</sup> <a name="return2"></a> this is the set of all the code on the Arduinos that directly control an individual device that is connected to the robot. All of this code is collectively called the "lowcar library".
@@ -50,11 +51,11 @@ Runtime can be divided into a few neatly containerized parts:
 
 Next, we will describe briefly the data that flows between the various parts, and the manner in which that data is sent:
 
-* `net_handler` communicates with both Dawn and Shepherd. It receives start and stop commands, input data for the coding challenge, and information about the gamepad state. It sends log messages, data about the connected devices, and output data for the coding challenge. This data is sent over both TCP and UDP connections (depending on the type of data) to Shepherd and Dawn, and the data is packaged using Google Protocol Buffers.
+* `net_handler` communicates with both Dawn and Shepherd. It receives start and stop commands, and information about the student's inputs to the robots (via their keyboards or an Xbox 360 controller). It sends log messages and data about the connected `lowcar` devices. This data is sent over a Wifi network via TCP to Shepherd and Dawn, and the data is packaged using Google Protocol Buffers.
 * `dev_handler` and `net_handler` are connected via `shm_wrapper`. This connection is used for the `net_handler` to fetch the most recent state of the connected devices, which is then sent to Dawn for the students to see.
-* `executor` and `net_handler` are connected via `shm_wrapper` and a UNIX Socket. The connections are used to pass information about the coding challenge (both inputs to the functions and the student's outputs), and for `executor` to know what to run at any given time (autonomous mode, teleop mode, coding challenges, or idle).
+* `executor` and `net_handler` are connected via `shm_wrapper`. The connection is used for the `executor` to know what mode the robot should be in at any given time (autonomous mode, teleop mode, or idle).
 * `executor` and `dev_handler` are connected via `shm_wrapper`. This connection is used for `executor` to send commands to the attached devices (tell a motor to run at a certain speed, move a servo to certain position, etc.), and for `dev_handler` to serve `executor` with the device data that it needs to run the student code.
-* `dev_handler` communicates with `lowcar` via serial connection. This connection is used to poll for new devices, detect when devices have disconnected, and send device data and commands between the Raspberry Pi and the Arduinos.
+* `dev_handler` communicates with `lowcar` via serial connection. This connection is used to poll for new devices, detect when devices have disconnected, and send device data, logs, and commands between the Raspberry Pi and the Arduinos.
 * All three processes output log messages through the `logger` tool. If logs are to be sent over the network to Dawn, those logs are put into a FIFO pipe which is opened by `net_handler`, where the logs are processed and sent to Dawn.
 
 # Footnotes
