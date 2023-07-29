@@ -19,7 +19,6 @@
 
 ### Tools/Libraries
 - Important
-    - [Docker](https://github.com/pioneers/runtime/wiki/Docker)
     - [Make](https://github.com/pioneers/runtime/wiki/Make)
     - [Protobufs](https://github.com/pioneers/runtime/wiki/Protobufs)
 - Advanced/Specific
