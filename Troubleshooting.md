@@ -75,7 +75,7 @@ If contact cannot be established between the Raspberry Pi and any computer, wire
 
 First, check to make sure that shared memory exists. If shared memory doesn't exist, try restarting Runtime. Usually this will remedy the problem. 
 
-To run the Shared Memory UI, `cd` to the `runtime/tests` folder and run `make shm_ui`. The executable will be in `runtime/tests/bin`; run with `./shm_ui`. This is probably the single most useful thing to do when trying to debug Runtime.
+To run the Shared Memory UI, navigate to the `runtime/tests` directory and run `make shm_ui`. The executable will be in `runtime/tests/bin`; run with `./shm_ui` in that directory. This is probably the single most useful thing to do when trying to debug Runtime.
 
 ## Other Steps To Take
 
@@ -84,3 +84,21 @@ Here are a list of other tools at your disposal to help diagnose the issue:
 ### Switch to manual Runtime
 
 To get more information about Runtime, sometimes it is useful to run Runtime manually, as doing so dumps all logs of all levels to `stdout`, i.e. your terminal screen. To do this, stop the Runtime `systemd` services with `sudo systemctl stop dev_handler` and then run Runtime manually with `./runtime run` from the root directory.
+
+### Inspect the logger file
+
+Sometimes, students will complain that a problem just happened to them but they can't reproduce it, or they claim that there's a problem with something but we can't reproduce it at the debug table. In that case, sometimes it is useful to look at both their Dawn console (if they have it open still) and/or the logger file on the SD card of the Raspberry Pi. This file is at `runtime/logger/runtime.log`. By default, the logger will send every log with log level `WARN` and up to this file. If something bad was indeed happening to the robot (`lowcar` device misbehaving, student code erroring / spamming causing `executor` to jam up, etc.) there should be a few logs indicating the issue in the file. Don't `cat` the file directly to the screen though, the file will likely be pretty long! Use the command `less runtime.log` to view the file, and then press the `u` and `d` keys to navigate the file (and show more of the file).
+
+### Check Wi-Fi connection status
+
+It is often useful to see the status of the network connections on the Raspberry Pi. These can be viewed with the command
+```
+ifconfig
+```
+The output will show up as two or three sections, labeled `lo`, `eth0`, and `wlan0`. 
+
+- `lo` refers to the loopback interface at IP address `127.0.0.1`, and it is the interface of the device back to itself (hence the name "loopback")
+- `eth0` refers to the ethernet interface, and it will appear automatically upon connecting the Raspberry Pi's Ethernet port to an active network router
+- `wlan0` refers to the wireless interface, and it will appear automatically upon connecting the Raspberry Pi to a wireless network
+
+Things to watch out for include whether there is an IP address on the `wlan0` interface (e.g. `inet 192.168.0.101`), whether the `wlan0` interface exists when you expect the Raspberry Pi to be connected to a wireless network, and whether the `localhost` name is reported correctly (this allows the students and PiE staff to refer to the device as `<hostname>.local`)
