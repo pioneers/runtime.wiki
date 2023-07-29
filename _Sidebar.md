@@ -26,7 +26,6 @@
     - [Cython](https://github.com/pioneers/runtime/wiki/Cython)
     - [Python C API](https://github.com/pioneers/runtime/wiki/Python-C-API)
     - [Systemd](https://github.com/pioneers/runtime/wiki/Systemd)
-    - [Travis](https://github.com/pioneers/runtime/wiki/Travis)
     - [Spring 2021 Initiatives](https://github.com/pioneers/runtime/wiki/Spring-2021-Initiatives)
 
 ### Systems Concepts
