@@ -7,15 +7,12 @@ Runtime uses a **lot** of systems concepts, which is hopefully why you're here--
     * Runtime uses files and I/O extensively to communicate within itself and with Dawn and Shepherd
 * **Networking**
     * Used to connect Runtime to Dawn and Shepherd
-    * **User Datagram Protocol (UDP)**
-		* This networking standard for transmitting data between two machines on a network is useful when transferring packets of data needs to be fast while dropping, reordering, or duplicating packets occasionally is tolerable
-		* In Runtime, used for Runtime to communicate device data to Dawn, and Dawn to communicate gamepad state to Runtime
 	* **Transmission Control Protocol (TCP)**
 		* This networking standard for transmitting data between two machines on a network is useful when transferring packets of data needs to be reliably sent and received
-		* In Runtime, used for Runtime to communicate all other data between itself and Dawn or Shepherd
+		* In Runtime, used for Runtime to transmit all data between itself and Dawn or Shepherd
 	* **Sockets**
 		* These objects are used by computers to communicate with other computers on the network. A connection over a network is made when a socket on one machine and another socket somewhere else on the network begin sending information to each other
-		* In Runtime, used to make connections with Dawn and Shepherd. Also used between `net_handler` and `executor` to communicate about the coding challenges
+		* In Runtime, used to make connections with Dawn and Shepherd.
 * **Shared Memory**
 	* These special files can be used for different processes to communicate messages, especially structured messages. Shared Memory is the fastest type of interprocess communication (IPC)
 	* In Runtime, it is used to enable the fast transfer of most data (especially the high-throughput data) through the system
