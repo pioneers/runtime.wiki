@@ -3,7 +3,7 @@
 - [Project Conventions](https://github.com/pioneers/runtime/wiki/Project-Conventions)
   - [Code Style Guide](https://github.com/pioneers/runtime/wiki/Code-Style-Guide)
 - [Troubleshooting](https://github.com/pioneers/runtime/wiki/Troubleshooting)
-- [Raspberry Pi / Le Potato Setup](https://github.com/pioneers/runtime/wiki/Raspberry-Pi---Le-Potato-Setup)
+- [Raspberry Pi Setup and Provisioning](https://github.com/pioneers/runtime/wiki/Raspberry-Pi-Setup-and-Provisioning)
 
 ### Components
 - [Device Handler](https://github.com/pioneers/runtime/wiki/Device-Handler)
