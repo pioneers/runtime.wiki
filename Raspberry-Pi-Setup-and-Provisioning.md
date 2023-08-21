@@ -83,3 +83,44 @@ Now it's time to get the Runtime code onto the device. Simply run the command `g
 ### 7) Setting up `systemd` to start Runtime on boot
 
 Follow the steps in the `README.md` in the `systemd` folder of the Runtime repo.
+
+## Provisioning the Raspberry Pi's
+
+### 1) Copying the contents of the micro SD card in an already-setup Raspberry Pi onto your computer
+
+To be clear, you only need to do this **once**. Also, this required 8 GB of space, and the commands given in this section only work on Unix-like systems (i.e. not Windows).
+
+- Insert the micro SD card of the fully setup Raspberry Pi into your computer
+- Use a disk utility to find the path of the device (on macOS, open a terminal and type `diskutil list` to see the attached physical devices). The microSD card should show up as something with Linux in it, with a size of a little less than 8 GB (7.95 GB or 7.9 GB is normal). This is the device that you want
+- Pick a location where you want the contents of the micro SD card to be stored (I usually like to put it on Desktop or Downloads), and make note of the path to that location
+- Open your terminal and run the following: `dd bs=1m if=<name_of_device> of=<location_of_file>`
+- As an example, if my device was at `/dev/disk4` and the location I want to put the file is `/Users/ben/Downloads/runtime_raspi_2023_setup.img`, I would run `dd bs=1m if=/dev/disk4 of=/Users/ben/Downloads/runtime_raspi_2023_setup.img`
+- This command takes a **long** time!!! (10-15 minutes)
+
+If you want to speed up the process of provisioning all of the Raspberry Pi's, have one person make the copy as detailed in this step, then have the person compress the image and upload it to Google Drive or copy it onto a USB flash drive. Then, anyone who wants to help can download the image from Google Drive or copy the image onto their computers from the USB flash drive.
+
+### 2) Flashing the contents of that micro SD card onto additional micro SD cards
+
+Use BalenaEtcher again, but this time insert a different micro SD card (that will be used to create another functioning Raspberry Pi). To reduce the chance of confusion or errors, remove the micro SD card that you used in step 1 from your computer.
+
+- For the disk to flash, select the micro SD card you just inserted into your computer.
+- For the file to flash, select the file that was created in step 1.
+
+This flash will take a **long** time!! (10-15 minutes)
+
+### 3) Deleting and re-cloning the Runtime Github repo
+
+For some reason, when you make a copy of the repo in this way, Git can mess up sometimes. It's safer to simply remove the Runtime folder in the home directory and re-clone it. First `ssh` into the newly provisioned device, then run:
+
+```
+rm -rf ~/runtime
+git clone https://github.com/pioneers/runtime.git
+```
+
+### 4) Building Runtime
+
+`cd` into the Runtime directory and run `./runtime build`
+
+### 5) Performing any additional setup operations for a specific team
+
+This includes things like changing the hostname to match the team number (i.e. Team 1 will have `team1` as their hostname), entering in the information such as the router SSID and password into the Raspberry Pi so that it will connect to their team routers by default, entering in the information for the competition Wi-Fi SSID and password into the Raspberry Pi so that it will connect to the competition network during competition, and any other game-specific tasks.
