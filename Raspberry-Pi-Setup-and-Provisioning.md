@@ -38,8 +38,7 @@ Once downloaded and installed on your computer, insert the micro SD card to be f
 
 On the Raspberry Pi running vanilla Raspbian, `ssh` is disabled by default. You need to first add an empty file with the name `ssh` in the root directory of the disk image downloaded in Step 1 before flashing it to the micro SD card in order to enable `ssh` immediately on bootup. This will become very important in Step 3!
 
-### Opening a terminal into the computer (with Raspberry Pi, this can be done immediately using ssh)
-
+### 3) Opening a terminal into the computer
 This is the trickiest part of the setup process. Depending on the microprocessor being used (Raspberry Pi, Le Potato, something else), and the OS being used, the process that you use might be very different.
 
 To `ssh` into a computer, you need to know 3 things: the name of the user that you want to `ssh` in as, the password of the user on the computer, and either the IP address of the computer OR the hostname of the computer (if the computer has `avahi-daemon` installed). The `ssh` command works like this:
@@ -69,18 +68,18 @@ On the Le Potato, do the following:
 - Connect the Potato, your computer, and a router to a network switch, the same as above with the Raspberry Pi
 - `ssh` into the Potato from your computer using the hostname you set as the hostname and `ubuntu` as the default user
 
-### Installing Runtime's dependencies
+### 4) Installing Runtime's dependencies
 
 From this step on, you can follow the instructions on the `README.md` page in the Runtime Github repo for installing Runtime. This step consists of basically running a bunch of `sudo apt-get` commands, installing Cython using `pip`, and getting and compiling the `protobuf-c` library from the Internet.
 
-### Cloning the Runtime Github repo onto the Raspberry Pi
+### 5) Cloning the Runtime Github repo onto the Raspberry Pi
 
 Now it's time to get the Runtime code onto the device. Simply run the command `git clone https://github.com/pioneers/runtime.git` in the home directory of the default user of the Raspberry Pi, such that the Runtime code is at `~/runtime` (`/home/pi/runtime` on Raspbian, and `/home/ubuntu/runtime` on Ubuntu). Then run the commands `git submodule init` and `git submodule update` to obtain the `*.proto` files.
 
-### Building Runtime
+### 6) Building Runtime
 
 `cd` into the `runtime` directory and run `./runtime build`
 
-### Setting up `systemd` to start Runtime on boot
+### 7) Setting up `systemd` to start Runtime on boot
 
 Follow the steps in the `README.md` in the `systemd` folder of the Runtime repo.
