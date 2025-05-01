@@ -18,16 +18,13 @@ _As of June 17th, 2021_
 
 ## Glossary
 - Run Mode: One of `IDLE`, `AUTO`, or `TELEOP`.
-  - `IDLE`: Robot is stopped and no code is being executed.
-  - `AUTO`: `autonomous_setup()` and `autonomous_main()` are executed as described below. Using `Gamepad` and `Keyboard` are invalid.
-  - `TELEOP`: `teleop_setup()` and `teleop_main()` are executed as described below. Using `Gamepad` and `Keyboard` are valid and encouraged.
-    - Note for Spring 2021, `Gamepad` is not allowed!
-- Setup functions: `teleop_setup()` and `autonomous_setup()`
-  - When `AUTO` begins, `autonomous_setup()` is called once.
-  - Same applies to `TELEOP`.
-- Main loop functions: `teleop_main()` and `autonomous_main()`
-  - During `AUTO` and after `autonomous_setup()` completes, `autonomous_main()` is repeatedly called until the `AUTO` run mode comes to an end.
-  - Same applies to `TELEOP`.
+  - `IDLE`: The robot is stopped and no code is being executed.
+  - `AUTO`: The `autonomous()` function is executed. Using `Gamepad` and `Keyboard` are invalid.
+  - `TELEOP`: The `teleop()` function is executed. Using `Gamepad` and `Keyboard` are valid and encouraged.
+Important Notes:
+  - In competitions prior to Spring 2025, separate *_setup() and *_main() functions were used. That is no longer available.
+  - Now, all logic must go inside a single autonomous() or teleop() function, depending on the mode.
+  - Additionally, students must include their own while loop inside these functions to continuously run code during the selected mode.
 
 ## `Robot` Class
 
