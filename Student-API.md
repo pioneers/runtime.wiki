@@ -21,6 +21,7 @@ _As of June 17th, 2021_
   - `IDLE`: The robot is stopped and no code is being executed.
   - `AUTO`: The `autonomous()` function is executed. Using `Gamepad` and `Keyboard` are invalid.
   - `TELEOP`: The `teleop()` function is executed. Using `Gamepad` and `Keyboard` are valid and encouraged.
+
 Important Notes:
   - In competitions prior to Spring 2025, separate *_setup() and *_main() functions were used. That is no longer available.
   - Now, all logic must go inside a single autonomous() or teleop() function, depending on the mode.
