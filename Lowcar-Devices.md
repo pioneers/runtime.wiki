@@ -60,20 +60,21 @@ A line follower is an active sensor that shines an infrared light down and reads
 Each sensor returns a value and by getting the value from the pin associated with the sensor, the students can make calculated moves based on what the line follower is reading.
 
 
-## **Battery Buzzer**
+## **PDB**
 
-| Name       | type  | Readable| Writeable |
-|------------|-------|---------|-----------|
-| is_unsafe  | BOOL  | 1       | 0         |
-| calibrated | BOOL  | 1       | 0         |
-| v_cell1    | FLOAT | 1       | 0         |
-| v_cell2    | FLOAT | 1       | 0         |
-| v_cell3    | FLOAT | 1       | 0         |
-| v_batt     | FLOAT | 1       | 0         |
-| dv_cell2   | FLOAT | 1       | 0         |
-| dv_cell3   | FLOAT | 1       | 0         |
+| Name           | type  | Readable| Writeable |
+|----------------|-------|---------|-----------|
+| is_unsafe      | BOOL  | 1       | 0         |
+| calibrated     | BOOL  | 1       | 0         |
+| v_cell1        | FLOAT | 1       | 0         |
+| v_cell2        | FLOAT | 1       | 0         |
+| v_cell3        | FLOAT | 1       | 0         |
+| v_batt         | FLOAT | 1       | 0         |
+| dv_cell2       | FLOAT | 1       | 0         |
+| dv_cell3       | FLOAT | 1       | 0         |
+| network_switch | BOOL  | 1       | 0         |
 
-Have you ever thought about how your robot’s battery is doing? Well guess what, us too! With the battery buzzer, students are able to plug their battery into this device and get readings on how their device is doing and whether its safe to continue usage. The battery buzzer has 8 parameters.
+Have you ever thought about how your robot’s battery is doing? Well guess what, us too! With the PDB (which stands for Power Distribution Board), students are able to plug their battery into this device and get readings on how their device is doing and whether its safe to continue usage. The battery buzzer has 9 parameters.
 
 The first param is `is_unsafe`. This param is mostly determined by the function `handle_safety()` which in turn, calls `compute_safety()`. `compute_safety()` checks for 4 cases of unsafe conditions in the battery based on the most recent battery readings. These include:
 1. Being below the minimum required voltage values 
@@ -87,9 +88,9 @@ The other boolean variable in battery buzzer is `calibrated`. This checks to see
 
 The calibration array is modified in the function `handle_calibration()`, which is ran pretty often in a loop and checks to see if a student hit the calibration function. If hit, we check to see if the calibration array is default values, and if so, we calculate the `vref` of each pin and overwrite them in the calibration array. If the calibration array is set to anything other than default values, then we clear it and recalculate the `vref` values in the calibration array. 
 
-The next three parameters in a battery buzzer are the `v_cells`, `v_cell1`, `v_cell2`, and `v_cell3`. These are used to calculate whether the battery is safe for use or should be replaced. The values are calculated at least twice a second. In the function `measure_cells()`, we read from the resistor values from each cell corresponding to their analog. We then use these values to calculate the voltage of each cell. The `dv_cell2` and `dv_cell3` parameters are also updated in the same calculation, since its based on the voltage of the cells. 
+The next three parameters in a PDB are the `v_cells`, `v_cell1`, `v_cell2`, and `v_cell3`. These are used to calculate whether the battery is safe for use or should be replaced. The values are calculated at least twice a second. In the function `measure_cells()`, we read from the resistor values from each cell corresponding to their analog. We then use these values to calculate the voltage of each cell. The `dv_cell2` and `dv_cell3` parameters are also updated in the same calculation, since its based on the voltage of the cells. 
 
-Lastly, we have the `v_batt` parameter which is essentially just the `v_cell3` parameter and represents how much voltage is in the battery as a whole.
+We also have the `v_batt` parameter which is essentially just the `v_cell3` parameter and represents how much voltage is in the battery as a whole. Most recently, with the update from the Battery buzzer to the PDB, we have the network_switch value, which tells the Raspberry Pi whether to connect to the field match Pioneers network or to a team's local router.
 
 
 ## **Servo Controller**
@@ -106,36 +107,13 @@ A servo controller is a device that controls the movement of two servo motors it
 Both servos, `servo0` and `servo1`, serve as parameters to the servo controller and are readable and writeable parameters. Upon initialization, the servo controller resets the servos to a default starting position and sets the values in the position array to 0. The servo also isn’t technically connected to a pin on the servo controller until the first write to that servo. If already attached or after being attached, the servo controller then calculates how much to move the servo by depending on its starting position and the input that was fed to the servo controller. Each servo has a range of motion of 180 degrees. We can also read each servo’s current positions by grabbing it from the positions array. Each servo’s position is stored as a float.
 
 
-## **Polar Bear**
+## **Ultrasonic Sensor**
 
-![PolarBear](https://raw.githubusercontent.com/pioneers/runtime-docs/master/device-pics/PolarBear.JPG)
+| Name     | type  | Readable| Writeable |
+|----------|-------|---------|-----------|
+| distance | FLOAT | 1       | 0         |
 
-| Name          | type  | Readable| Writeable |
-|---------------|-------|---------|-----------|
-| duty_cycle    | FLOAT | 1       | 1         |
-| motor_current | FLOAT | 1       | 0         |
-| deadband      | FLOAT | 1       | 1         |
-
-Ah yes the beautiful polar bear. Quite a majestic device really. The polar bear is known as a motor controller. Essentially, a motor controller manages the movement speed of the motor it is attached to. This reliable beauty has three parameters.
-
-The first one is `duty_cycle`, a float value which essentially dictates how powerful the motor should be and in what direction. Students are allowed to modify this to be a value between -1 and 1, where 1 is max power in a clockwise direction and -1 is power in a counterclockwise direction. 
-
-The next parameter is `motorcurrent`, a read only float that stands for the current flowing through the motor. This is read from the “FEEDBACK” pin.
-
-Lastly, we have the `deadband` parameter, which is a float used to create a limit that a parameter must meet. Deadbands are typically used to prevent oscillation in a circuit. So if the change to some value, such as the `duty_cycle`, is small enough to be less than `deadband`, then the motor controller ignores that change. For example, if upon initialization, `deadband` is set to 0.05, and `duty_cycle` is set to 0.04, then no action will be taken by the motor controller. If `duty_cycle` is then changed to 0.07, then the motor controller will handle that input. 
-
-Other functionalities of the motor controller is that it has LEDs that light up depending on the motion. The green LED lights up in forward movement, yellow in backward, and red if stopped. The motor controller also calculates how much to accelerate by manipulating the pins in the motor.
-
-
-## **Distance Sensor**
-
-**WAITING ON ELECTRICAL FOR EXACT PARAMETERS**
-
-The distance sensor is another active sensor in the student’s toolkit. The sensor does as is described, it detects the distance between the sensor and an object in front of it. The range of distance it reads is from 0cm to 500 cm. The distance sensor is, in fact, two sensors on this one device. 
-
-The first sensor is an ultrasonic sensor. This sensor utilizes ultrasonic waves and their reflections to detect how far away an object is.  It is stored as a read only long. The ultrasonic sensor can pick up the distance of objects from about 500cm away. One drawback about the ultrasonic sensor is it can get “fuzzy” at closer ranges, i.e. about 5cm. However, our brilliant staff from electrical have come up with a solution! 
-
-When the sensor is too close to an object, the IR sensor kicks in to notify the sensor that there is an object in front of it. The drawback for the IR sensor is it’s only a Boolean value. It cannot say how far an object is, only if its close. The IR sensor has a range of about 30 cm. 
+The ultrasonic sensor is another active sensor in the student’s toolkit. The sensor uses ultrasonic sound waves and their reflections to detect the distance of objects in front of it. It can get “fuzzy” at closer ranges, i.e. about 5cm. It can detect distance up to about 400cm away.
 
 
 ## **KoalaBear**
