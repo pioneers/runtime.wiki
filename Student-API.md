@@ -26,6 +26,7 @@ Important Notes:
   - In competitions prior to Spring 2025, separate *_setup() and *_main() functions were used. That is no longer available.
   - Now, all logic must go inside a single autonomous() or teleop() function, depending on the mode.
   - Additionally, students must include their own while loop inside these functions to continuously run code during the selected mode.
+  - Note: If using 'print' statements, utilize 'Robot.sleep' to throttle the rate at which the while loops occur to avoid overloading Dawn with resulting messages
 
 ## `Robot` Class
 
@@ -43,13 +44,9 @@ This function is useful for checking the state of certain parts of your robot wh
 * LimitSwitch
 * LineFollower
 * ServoControl
-* PolarBear
 * KoalaBear
-* BatteryBuzzer
-
-Available for Spring 2021:
-* LineFollower
-* KoalaBear
+* PDB
+* UltrasonicSensor
 
 ### `Robot.set_value(device_id, param, value)`
 
@@ -62,9 +59,6 @@ The `set_value` function sets the specified value of the specified param of the 
 This function is useful for changing the state of certain parts of your robot while it is driving. For example, calling this function with a KoalaBear's ID, the parameter `“velocity_a”`, and the value `-1.0` would result in the motor attached to the KoalaBear to spin backwards at full power. Possible devices include:
 
 * ServoControl
-* KoalaBear
-
-Available for Spring 2021:
 * KoalaBear
 
 ### `Robot.run(function_name, args...)`
@@ -90,13 +84,12 @@ def arm_code():
     while True:
         # Control arm
 
-def teleop_setup():
-    # Execute functions counter() and arm_code() during teleop_main()
+def teleop():
+    # Execute functions counter() and arm_code() during teleop()
     Robot.run(counter, 42, True)
     Robot.run(arm_code)
-
-def teleop_main():
-    # Wheels code
+    while True:
+        # Wheels code
 ```
 
 Note that it's invalid to have multiple instances of `Robot.run()` on the same function at the same time. It's very unlikely you will ever need to do this... please! If, for some reason, you want to call `Robot.run()` multiple times on the same function, use `Robot.is_running()` to check if the previous `Robot.run()` is finished.
@@ -117,7 +110,7 @@ Pauses the execution of the current function for the specified number of seconds
 
 * `seconds`: the number of seconds to pause the execution of the current function for. 
 
-It should be emphasized that calling `Robot.sleep` in one function does not cause any other function that is being run by `Robot.run` or the main loop function to pause. Only the instance of the function that is executing the call to `Robot.sleep` will pause execution. It is highly recommended to not use this function in the setup functions or main loop functions--only in functions executed by `Robot.run()`.
+It should be emphasized that calling `Robot.sleep` in one function does not cause any other function that is being run by `Robot.run` or the main loop function to pause. Only the instance of the function that is executing the call to `Robot.sleep` will pause execution. It is highly recommended to not use this function in the primary autonomous and teleop functions--only in functions executed by `Robot.run()`. In addition, please use this functions instead of time.sleep(seconds).
 
 ## `Gamepad` Class
 
